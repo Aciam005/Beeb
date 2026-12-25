@@ -30,53 +30,55 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 - [x] Verify `bun` is installed (`1.4.0`)
 - [x] Verify Microsoft Edge WebView2 runtime is present (`159.0.4402.78`)
 - [x] Verify Java is available on `PATH`
-- [ ] Verify MSVC C++ Build Tools linker (`link.exe`) is available on `PATH` / Developer PowerShell when running first `cargo` build
-- [ ] Note: `rustup` self-update printed a benign symlink warning on `cargo-miri.exe` (does not affect `rustc`/`cargo` `1.101.0`)
+- [x] Verify MSVC C++ Build Tools linker (`link.exe`) is available on `PATH` / Developer PowerShell when running first `cargo` build
+- [x] Note: `rustup` self-update printed a benign symlink warning on `cargo-miri.exe` (does not affect `rustc`/`cargo` `1.101.0`)
 
 ---
 
 ## Chapter 1: Repo Reorganization, Tauri v2 Scaffold & Apiary Design System
 
 ### Repo Cleanup & Assets
-- [ ] Move the 7 Stitch screen folders into `docs/stitch/`:
-  - [ ] `creative_redstone_offline/` → `docs/stitch/creative_redstone_offline/`
-  - [ ] `new_server_setup/` → `docs/stitch/new_server_setup/`
-  - [ ] `server_backup_restore/` → `docs/stitch/server_backup_restore/`
-  - [ ] `server_configuration_settings/` → `docs/stitch/server_configuration_settings/`
-  - [ ] `server_console_live_status/` → `docs/stitch/server_console_live_status/`
-  - [ ] `server_mods_plugins/` → `docs/stitch/server_mods_plugins/`
-  - [ ] `server_players_permissions/` → `docs/stitch/server_players_permissions/`
-- [ ] Move the 2 raw image export folders into `docs/stitch/`:
-  - [ ] `mascot_729b8e9d_ad1526.png/` → `docs/stitch/mascot_729b8e9d_ad1526.png/`
-  - [ ] `background_83df39c2_64da2a.png/` → `docs/stitch/background_83df39c2_64da2a.png/`
-- [ ] Copy mascot artwork to `src/assets/mascot.png` (and generate Tauri app/tray icons from it)
-- [ ] Copy honeycomb-box bee illustration to `src/assets/hero-hive.png` (used in zero-servers empty state)
-- [ ] Update `.gitignore` to include `node_modules/`, `dist/`, `src-tauri/target/`, and `*.local`
+- [x] Move the 7 Stitch screen folders into `docs/stitch/`:
+  - [x] `creative_redstone_offline/` → `docs/stitch/creative_redstone_offline/`
+  - [x] `new_server_setup/` → `docs/stitch/new_server_setup/`
+  - [x] `server_backup_restore/` → `docs/stitch/server_backup_restore/`
+  - [x] `server_configuration_settings/` → `docs/stitch/server_configuration_settings/`
+  - [x] `server_console_live_status/` → `docs/stitch/server_console_live_status/`
+  - [x] `server_mods_plugins/` → `docs/stitch/server_mods_plugins/`
+  - [x] `server_players_permissions/` → `docs/stitch/server_players_permissions/`
+- [x] Move the 2 raw image export folders into `docs/stitch/`:
+  - [x] `mascot_729b8e9d_ad1526.png/` → `docs/stitch/mascot_729b8e9d_ad1526.png/`
+  - [x] `background_83df39c2_64da2a.png/` → `docs/stitch/background_83df39c2_64da2a.png/`
+- [x] Copy mascot artwork to `src/assets/mascot.png` (and generate Tauri app/tray icons from it)
+- [x] Copy honeycomb-box bee illustration to `src/assets/hero-hive.png` (used in zero-servers empty state)
+- [x] Update `.gitignore` to include `node_modules/`, `dist/`, `src-tauri/target/`, and `*.local`
 
 ### Frontend Scaffold (Vite + React 19 + TS + Tailwind v4)
-- [ ] Create `package.json` using `bun` with scripts: `dev`, `build`, `preview`, `typecheck` (`tsc --noEmit`), `tauri`
-- [ ] Install frontend dependencies:
-  - [ ] `react`, `react-dom`, `zustand`
-  - [ ] `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-opener`, `@tauri-apps/plugin-clipboard-manager`
-  - [ ] Offline fonts & icons: `@fontsource/space-grotesk`, `@fontsource/lato`, `@fontsource/space-mono`, `material-symbols`
-- [ ] Install dev dependencies: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/vite`
-- [ ] Create `vite.config.ts`, `tsconfig.json`, and `index.html` (title: `Beeb`)
+- [x] Create `package.json` using `bun` with scripts: `dev`, `build`, `preview`, `typecheck` (`tsc --noEmit`), `tauri`
+- [x] Install frontend dependencies:
+  - [x] `react`, `react-dom`, `zustand`
+  - [x] `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-opener`, `@tauri-apps/plugin-clipboard-manager`
+  - [x] Offline fonts & icons: `@fontsource/space-grotesk`, `@fontsource/lato`, `@fontsource/space-mono`, `material-symbols`
+- [x] Install dev dependencies: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/vite` (plus `@tauri-apps/cli` for the `tauri` script)
+- [x] Create `vite.config.ts`, `tsconfig.json`, and `index.html` (title: `Beeb`)
+- [x] Add minimal entry point (`src/main.tsx`, `src/vite-env.d.ts`) importing bundled fonts/icons and `apiary.css` as a build-verification placeholder
 
 ### Apiary Design System
-- [ ] Create `src/styles/apiary.css` with all `DESIGN.md` tokens mapped to CSS custom properties:
-  - [ ] Full `:root` light palette (`primary`, `secondary`, `tertiary`, `error`, `surface` containers, `outline`/`outline-variant`, `honey-gold`, `comb-tint`)
-  - [ ] Full `.dark` dark palette from `DESIGN.md`
-  - [ ] Tailwind `@theme` mappings for colors, spacing (`gutter-xs`..`section`, `page-margin`), radii (`sm`..`xl`), typography roles (`display-lg`..`mono-sm`), and motion timings (`100ms` / `200ms` / `140ms`)
+- [x] Create `src/styles/apiary.css` with all `DESIGN.md` tokens mapped to CSS custom properties:
+  - [x] Full `:root` light palette (`primary`, `secondary`, `tertiary`, `error`, `surface` containers, `outline`/`outline-variant`, `honey-gold`, `comb-tint`)
+  - [x] Full `.dark` dark palette from `DESIGN.md`
+  - [x] Tailwind `@theme` mappings for colors, spacing (`gutter-xs`..`section`, `page-margin`), radii (`sm`..`xl`), typography roles (`display-lg`..`mono-sm`), and motion timings (`100ms` / `200ms` / `140ms`; durations as `--motion-*` vars, easings in `@theme`)
 
 ### Tauri v2 Scaffold (`src-tauri/`)
-- [ ] Create `src-tauri/Cargo.toml` with dependencies:
-  - [ ] `tauri = { version = "2", features = ["tray-icon"] }`
-  - [ ] `tauri-plugin-dialog`, `tauri-plugin-opener`, `tauri-plugin-clipboard-manager`
-  - [ ] `tokio = { version = "1", features = ["full"] }`
-  - [ ] `serde`, `serde_json`, `uuid`, `chrono`, `thiserror`, `regex`
-  - [ ] `sysinfo`, `zip`, `flate2`, `tar`, `walkdir`, `dirs`
-- [ ] Create `src-tauri/tauri.conf.json` (title `Beeb`, identifier `com.beeb.manager`, default `1280x840`, min `960x640`)
-- [ ] Create `src-tauri/capabilities/default.json` with required permissions for dialog, opener, clipboard, events, and window management
+- [x] Create `src-tauri/Cargo.toml` with dependencies:
+  - [x] `tauri = { version = "2", features = ["tray-icon"] }`
+  - [x] `tauri-plugin-dialog`, `tauri-plugin-opener`, `tauri-plugin-clipboard-manager`
+  - [x] `tokio = { version = "1", features = ["full"] }`
+  - [x] `serde`, `serde_json`, `uuid`, `chrono`, `thiserror`, `regex`
+  - [x] `sysinfo`, `zip`, `flate2`, `tar`, `walkdir`, `dirs`
+- [x] Create `src-tauri/tauri.conf.json` (title `Beeb`, identifier `com.beeb.manager`, default `1280x840`, min `960x640`)
+- [x] Create `src-tauri/capabilities/default.json` with required permissions for dialog, opener, clipboard, events, and window management
+- [x] Add minimal Tauri entry files required to compile the scaffold (`build.rs`, `src/lib.rs`, `src/main.rs`, `tauri-build` build-dependency)
 
 ---
 

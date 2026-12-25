@@ -7,9 +7,11 @@ Instructions for AI coding agents working on **Beeb**.
 **Beeb** is an open-source, cross-platform universal desktop Minecraft server manager. It acts as a single local pit stop to register, launch, configure, mod, back up, and monitor existing Minecraft servers without digging through folders.
 
 - **Stack:** Tauri v2 (Rust backend) + React 19 + TypeScript + Vite + Tailwind CSS v4 + Zustand.
+- **Current status:** Chapter 1 is complete — frontend/Tauri scaffolds and Apiary design tokens exist; backend services and UI screens arrive in Chapters 2–5.
 - **`TODO.md`** — Canonical chaptered implementation plan and task tracker. Check off items (`- [x]`) as you complete and verify them.
 - **`DESIGN.md`** — **Apiary** design system tokens (light/dark colors, typography, spacing, radii, motion).
-- **Stitch UI references** — Currently at repo root (`server_console_live_status/`, `creative_redstone_offline/`, `new_server_setup/`, `server_players_permissions/`, `server_mods_plugins/`, `server_backup_restore/`, `server_configuration_settings/`, `mascot_729b8e9d_ad1526.png/`, `background_83df39c2_64da2a.png/`). Scheduled to move into `docs/stitch/` in Chapter 1, with artwork copied to `src/assets/`.
+- **Stitch UI references** — Live in `docs/stitch/`: `server_console_live_status/`, `creative_redstone_offline/`, `new_server_setup/`, `server_players_permissions/`, `server_mods_plugins/`, `server_backup_restore/`, `server_configuration_settings/`, plus raw image exports `mascot_729b8e9d_ad1526.png/` and `background_83df39c2_64da2a.png/`.
+- **Artwork & icons** — App artwork in `src/assets/` (`mascot.png`, `hero-hive.png`); Tauri app/tray icons in `src-tauri/icons/` (generated from the mascot, `tray-icon.png` for the system tray).
 
 ## 2. Toolchain & Common Commands
 
@@ -24,20 +26,35 @@ Instructions for AI coding agents working on **Beeb**.
   - Tests: `cargo test`
   - Lint: `cargo clippy -- -D warnings`
   - Format: `cargo fmt --check`
+  - Note: first `cargo check` compiles the full Tauri dependency tree and is slow. Crates for later chapters (`chrono`, `sysinfo`, `tar`, `zip`, …) are declared up front per `TODO.md`, so cargo's `unused_dependencies` manifest warnings are expected until Chapters 2–4 use them.
 
 ## 3. Architecture & Directory Layout
 
 All backend-frontend communication goes strictly through typed Tauri IPC (`invoke()` commands and `listen()` events). Do not access the filesystem or spawn processes from React directly.
 
-### Planned Frontend (`src/`)
+### Frontend (`src/`)
+Current scaffold:
+- `src/main.tsx` — Entry point; imports bundled font/icon CSS and `apiary.css`, and currently renders a minimal placeholder until Chapter 5.
+- `src/vite-env.d.ts` — Vite client types (for image/asset imports).
+- `src/styles/apiary.css` — Apiary light/dark tokens, spacing, radii, typography roles, and motion variables mapped through Tailwind `@theme`.
+- `vite.config.ts`, `tsconfig.json`, `index.html` — Vite React + Tailwind v4 setup on port `1420` (`strictPort`), ignoring `src-tauri/**`.
+
+Planned (Chapter 5):
 - `src/types/beeb.ts` — TypeScript mirrors of Rust models.
 - `src/lib/tauri.ts` — Typed wrappers for Tauri commands and events (`server:console`, `server:status`, `server:telemetry`, `backup:progress`).
 - `src/store/useBeebStore.ts` — Zustand store (servers, active view, runtime status/telemetry map, bounded console ring buffer, theme, inspector rail state).
-- `src/styles/apiary.css` — Light/dark CSS custom properties and Tailwind `@theme` mappings derived from `DESIGN.md`.
 - `src/components/` — Shared shell & modals (`AppShell`, `Sidebar`, `ServerHeader`, `InspectorRail`, `EmptyState`, `Modals`).
 - `src/views/` — Screen components (`ConsoleView`, `NewServerView`, `PlayersView`, `ModsView`, `BackupsView`, `SettingsView`).
 
-### Planned Backend (`src-tauri/src/`)
+### Backend (`src-tauri/`)
+Current scaffold:
+- `Cargo.toml`, `Cargo.lock`, `build.rs` — Package `beeb` (lib `beeb_lib`), `tauri-build`, and all Chapter 1 dependencies.
+- `src/main.rs` — Thin binary calling `beeb_lib::run()` (no console window in release via `windows_subsystem = "windows"`).
+- `src/lib.rs` — Tauri builder wiring; currently registers the dialog, opener, and clipboard-manager plugins.
+- `tauri.conf.json` — Window `main` titled **Beeb** (`1280x840`, min `960x640`), identifier `com.beeb.manager`, dev URL `http://localhost:1420`, existing icons.
+- `capabilities/default.json` — Window `main`; permissions `core:default`, `dialog:default`, `opener:default`, `clipboard-manager:default`. Add narrow `core:window:allow-*` permissions only when a frontend call actually needs them, and register the plugin in `lib.rs`. `src-tauri/gen/schemas/` is generated and gitignored.
+
+Planned (Chapters 2–4):
 - `models.rs` — Shared serializable structs/enums and unified `BeebError`.
 - `commands.rs` — Tauri command handlers delegating to services.
 - `tray.rs` — System tray icon, menu, and window close interceptor.
@@ -67,6 +84,11 @@ Never violate these rules when implementing or refactoring:
 - Port layouts faithfully from the Stitch screens while keeping components clean and reusable.
 - Use **semantic CSS custom properties** (`:root` and `.dark`) from `DESIGN.md` so Light, Dark, and System themes work everywhere. Avoid hardcoded hex colors in component classes.
 - Bundle fonts (`@fontsource/space-grotesk`, `@fontsource/lato`, `@fontsource/space-mono`) and `material-symbols` offline—**no runtime CDN links**.
+  - Font weight CSS imports live in `src/main.tsx` (Space Grotesk 600/700; Lato 400/600/700; Space Mono 400). Add imports there if a new weight is needed.
+  - Icons come from `material-symbols/outlined.css`; use `<span className="material-symbols-outlined">name</span>`.
+- Dark mode is **class-based**: `apiary.css` defines `@custom-variant dark (&:where(.dark, .dark *))` and overrides tokens under `.dark`. Toggle `.dark` on `<html>`; never rely on OS media queries for theme switching.
+- Typography role utilities (`text-display-lg` … `text-mono-sm`) only set size, line-height, weight, and tracking; pair them with `font-display` (Space Grotesk), `font-body` (Lato), or `font-mono` (Space Mono). Bare `rounded` is `10px`; `rounded-sm/md/lg/xl` are `6/12/16/20px`.
+- Motion: Tailwind v4 has no duration theme namespace—use the plain vars `--motion-state` (`100ms`), `--motion-enter` (`200ms`), `--motion-exit` (`140ms`) with easing utilities `ease-state`, `ease-enter`, and `ease-exit`.
 - Standardize all user-facing branding to **Beeb** (`Apiary` is the design system name only).
 - Use `tabular-nums` for metrics, player counts, and 24-hour timestamps (`[HH:MM:SS]`), and verb-first button labels (`Start Server`, `Stop Server`, `Copy IP`, `Send Command`).
 
