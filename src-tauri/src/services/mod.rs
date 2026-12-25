@@ -1,6 +1,9 @@
 pub mod detector;
 pub mod java;
+pub mod process;
+pub mod rcon;
 pub mod registry;
+pub mod telemetry;
 
 use std::path::{Path, PathBuf};
 

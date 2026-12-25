@@ -109,6 +109,54 @@ pub enum ServerStatus {
     Crashed,
 }
 
+impl ServerStatus {
+    pub fn is_active(self) -> bool {
+        matches!(self, Self::Starting | Self::Online | Self::Stopping)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ConsoleLevel {
+    Info,
+    Warn,
+    Error,
+    Cmd,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConsoleLine {
+    pub timestamp: Option<String>,
+    pub level: ConsoleLevel,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ServerConsoleEvent {
+    pub server_id: String,
+    pub lines: Vec<ConsoleLine>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ServerStatusEvent {
+    pub server_id: String,
+    pub status: ServerStatus,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TelemetrySnapshot {
+    pub server_id: String,
+    pub cpu_percent: Option<f32>,
+    pub memory_bytes: Option<u64>,
+    pub logical_cores: u32,
+    pub uptime_seconds: u64,
+    pub players_online: Option<u32>,
+    pub max_players: Option<u32>,
+    pub player_names: Vec<String>,
+    pub tps: Option<f64>,
+    pub overloaded: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct JavaInstallation {
     pub path: PathBuf,
@@ -173,6 +221,15 @@ pub enum BeebError {
 
     #[error("Server is currently running: {id}")]
     ServerRunning { id: String },
+
+    #[error("Server is not running: {id}")]
+    ServerNotRunning { id: String },
+
+    #[error("Failed to start server {server_id}: {message}")]
+    LaunchFailed { server_id: String, message: String },
+
+    #[error("Failed to control server {server_id}: {message}")]
+    ProcessControlFailed { server_id: String, message: String },
 
     #[error("Invalid input: {message}")]
     InvalidInput { message: String },
