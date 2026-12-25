@@ -3,6 +3,7 @@
 debug/
 target/
 src-tauri/target/
+src-tauri/gen/schemas/
 
 # Frontend
 node_modules/

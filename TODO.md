@@ -54,29 +54,31 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 - [x] Update `.gitignore` to include `node_modules/`, `dist/`, `src-tauri/target/`, and `*.local`
 
 ### Frontend Scaffold (Vite + React 19 + TS + Tailwind v4)
-- [ ] Create `package.json` using `bun` with scripts: `dev`, `build`, `preview`, `typecheck` (`tsc --noEmit`), `tauri`
-- [ ] Install frontend dependencies:
-  - [ ] `react`, `react-dom`, `zustand`
-  - [ ] `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-opener`, `@tauri-apps/plugin-clipboard-manager`
-  - [ ] Offline fonts & icons: `@fontsource/space-grotesk`, `@fontsource/lato`, `@fontsource/space-mono`, `material-symbols`
-- [ ] Install dev dependencies: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/vite`
-- [ ] Create `vite.config.ts`, `tsconfig.json`, and `index.html` (title: `Beeb`)
+- [x] Create `package.json` using `bun` with scripts: `dev`, `build`, `preview`, `typecheck` (`tsc --noEmit`), `tauri`
+- [x] Install frontend dependencies:
+  - [x] `react`, `react-dom`, `zustand`
+  - [x] `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-opener`, `@tauri-apps/plugin-clipboard-manager`
+  - [x] Offline fonts & icons: `@fontsource/space-grotesk`, `@fontsource/lato`, `@fontsource/space-mono`, `material-symbols`
+- [x] Install dev dependencies: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/vite` (plus `@tauri-apps/cli` for the `tauri` script)
+- [x] Create `vite.config.ts`, `tsconfig.json`, and `index.html` (title: `Beeb`)
+- [x] Add minimal entry point (`src/main.tsx`, `src/vite-env.d.ts`) importing bundled fonts/icons and `apiary.css` as a build-verification placeholder
 
 ### Apiary Design System
-- [ ] Create `src/styles/apiary.css` with all `DESIGN.md` tokens mapped to CSS custom properties:
-  - [ ] Full `:root` light palette (`primary`, `secondary`, `tertiary`, `error`, `surface` containers, `outline`/`outline-variant`, `honey-gold`, `comb-tint`)
-  - [ ] Full `.dark` dark palette from `DESIGN.md`
-  - [ ] Tailwind `@theme` mappings for colors, spacing (`gutter-xs`..`section`, `page-margin`), radii (`sm`..`xl`), typography roles (`display-lg`..`mono-sm`), and motion timings (`100ms` / `200ms` / `140ms`)
+- [x] Create `src/styles/apiary.css` with all `DESIGN.md` tokens mapped to CSS custom properties:
+  - [x] Full `:root` light palette (`primary`, `secondary`, `tertiary`, `error`, `surface` containers, `outline`/`outline-variant`, `honey-gold`, `comb-tint`)
+  - [x] Full `.dark` dark palette from `DESIGN.md`
+  - [x] Tailwind `@theme` mappings for colors, spacing (`gutter-xs`..`section`, `page-margin`), radii (`sm`..`xl`), typography roles (`display-lg`..`mono-sm`), and motion timings (`100ms` / `200ms` / `140ms`; durations as `--motion-*` vars, easings in `@theme`)
 
 ### Tauri v2 Scaffold (`src-tauri/`)
-- [ ] Create `src-tauri/Cargo.toml` with dependencies:
-  - [ ] `tauri = { version = "2", features = ["tray-icon"] }`
-  - [ ] `tauri-plugin-dialog`, `tauri-plugin-opener`, `tauri-plugin-clipboard-manager`
-  - [ ] `tokio = { version = "1", features = ["full"] }`
-  - [ ] `serde`, `serde_json`, `uuid`, `chrono`, `thiserror`, `regex`
-  - [ ] `sysinfo`, `zip`, `flate2`, `tar`, `walkdir`, `dirs`
-- [ ] Create `src-tauri/tauri.conf.json` (title `Beeb`, identifier `com.beeb.manager`, default `1280x840`, min `960x640`)
-- [ ] Create `src-tauri/capabilities/default.json` with required permissions for dialog, opener, clipboard, events, and window management
+- [x] Create `src-tauri/Cargo.toml` with dependencies:
+  - [x] `tauri = { version = "2", features = ["tray-icon"] }`
+  - [x] `tauri-plugin-dialog`, `tauri-plugin-opener`, `tauri-plugin-clipboard-manager`
+  - [x] `tokio = { version = "1", features = ["full"] }`
+  - [x] `serde`, `serde_json`, `uuid`, `chrono`, `thiserror`, `regex`
+  - [x] `sysinfo`, `zip`, `flate2`, `tar`, `walkdir`, `dirs`
+- [x] Create `src-tauri/tauri.conf.json` (title `Beeb`, identifier `com.beeb.manager`, default `1280x840`, min `960x640`)
+- [x] Create `src-tauri/capabilities/default.json` with required permissions for dialog, opener, clipboard, events, and window management
+- [x] Add minimal Tauri entry files required to compile the scaffold (`build.rs`, `src/lib.rs`, `src/main.rs`, `tauri-build` build-dependency)
 
 ---
 
