@@ -1,0 +1,684 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apiary — Creative Redstone (Offline)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'honey-gold': '#EB992F',
+        'comb-tint': '#FFEEDF',
+        'light-primary': '#845000',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#A66600',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#006D30',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92F5A4',
+        'light-on-secondary-container': '#007233',
+        'light-tertiary': '#006290',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#007BB5',
+        'light-on-tertiary-container': '#FCFCFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF7',
+        'light-on-background': '#181C1B',
+        'light-surface': '#F7FAF7',
+        'light-surface-dim': '#D8DBD8',
+        'light-surface-bright': '#F7FAF7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F1',
+        'light-surface-container': '#ECEFEC',
+        'light-surface-container-high': '#E6E9E6',
+        'light-surface-container-highest': '#E0E3E0',
+        'light-on-surface': '#181C1B',
+        'light-surface-variant': '#F5DFCB',
+        'light-on-surface-variant': '#534435',
+        'light-outline': '#857463',
+        'light-outline-variant': '#D8C3B0',
+        'light-inverse-surface': '#2D3130',
+        'light-inverse-on-surface': '#EEF1EE',
+        'light-inverse-primary': '#FFB867',
+        'dark-primary': '#FFB867',
+        'dark-on-primary': '#482900',
+        'dark-primary-container': '#CB8011',
+        'dark-on-primary-container': '#341C00',
+        'dark-secondary': '#79DB8D',
+        'dark-on-secondary': '#003916',
+        'dark-secondary-container': '#007635',
+        'dark-on-secondary-container': '#97FAA8',
+        'dark-tertiary': '#8DCDFF',
+        'dark-on-tertiary': '#00344F',
+        'dark-tertiary-container': '#2899D9',
+        'dark-on-tertiary-container': '#00253A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101413',
+        'dark-on-background': '#E0E3E0',
+        'dark-surface': '#101413',
+        'dark-surface-dim': '#101413',
+        'dark-surface-bright': '#363A38',
+        'dark-surface-container-lowest': '#0B0F0E',
+        'dark-surface-container-low': '#181C1B',
+        'dark-surface-container': '#1C201F',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#323634',
+        'dark-on-surface': '#E0E3E0',
+        'dark-surface-variant': '#534435',
+        'dark-on-surface-variant': '#D8C3B0',
+        'dark-outline': '#A08E7C',
+        'dark-outline-variant': '#534435',
+        'dark-inverse-surface': '#E0E3E0',
+        'dark-inverse-on-surface': '#2D3130',
+        'dark-inverse-primary': '#885200',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div id="app-shell" class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-[260px_1fr_300px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT SIDEBAR: Each Minecraft server as its own separate folder -->
+    <aside class="min-h-[1024px] bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Header with Mascot & Hexagonal Apiary Mark -->
+        <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-md bg-comb-tint border border-light-outline-variant flex items-center justify-center overflow-hidden shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC57HNvyJM2FwBdSuZFh026OBHAZCZC_o0JJNUxTSA9xFOeRkUHNmclORKBHRU6yOw_F_YfagnwZAE1UNINDTijL66sLOqpxowFfBexWvRryCiy6OuEIy8mQQ4mUe-DvQBAVJu8ScBbKjj0gOt8CXIg_bKwwwzjvBZMln7h_YdFGji9VMjAHSXU8S9EpHEPqyjUVNpkFkcVNgGFeDD3_9FPVy8J6snZfyBVZSE-elGhUsjPn02FUrA-mlt0" alt="Apiary bee mascot" class="w-9 h-9 object-contain">
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-lg text-light-on-surface leading-tight">Beeb</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">Local Hive 0.1A</span>
+            </div>
+          </div>
+          <!-- COMPONENT: button-icon -->
+          <a href="../new-server/NewServer.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="New server folder" title="New server folder" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">create_new_folder</span>
+          </a>
+        </header>
+
+        <!-- Server Folders Tree -->
+        <nav aria-label="Server folders" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Server Folders</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3</span>
+          </div>
+
+          <!-- Folder 1: Survival SMP (Collapsed, Online) -->
+          <div class="flex flex-col gap-gutter-xs" data-folder-group>
+            <button type="button" data-folder-toggle="survival-smp" aria-expanded="false" class="w-full flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container-low border border-transparent hover:bg-light-surface-container hover:border-light-outline-variant text-left transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-4 h-4 shrink-0 text-light-secondary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z"></path>
+                </svg>
+                <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">folder</span>
+                <span class="font-label text-label-lg text-light-on-surface truncate">Survival SMP</span>
+              </span>
+              <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant shrink-0" data-chevron aria-hidden="true">chevron_right</span>
+            </button>
+
+            <div id="folder-survival-smp" hidden class="pl-gutter-lg flex flex-col gap-gutter-xs border-l border-light-outline-variant ml-gutter-md">
+              <a href="../server-console/ServerConsole.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+                  <span>Console</span>
+                </span>
+              </a>
+              <a href="../server-players/ServerPlayers.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+                  <span>Players</span>
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums">4/20</span>
+              </a>
+              <a href="../server-mods/ServerMods.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">extension</span>
+                  <span>Mods</span>
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums">14</span>
+              </a>
+              <a href="../server-backups/ServerBackups.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+                  <span>Backups</span>
+                </span>
+              </a>
+              <a href="../server-settings/ServerSettings.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-mono text-mono-sm transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                  <span>Server Settings</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Folder 2: Creative Redstone (Expanded & Active, Offline) -->
+          <div class="flex flex-col gap-gutter-xs" data-folder-group>
+            <button type="button" data-folder-toggle="creative-redstone" aria-expanded="true" class="w-full flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-left hover:border-light-primary transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-4 h-4 shrink-0 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z"></path>
+                </svg>
+                <span class="material-symbols-outlined text-title-lg text-light-primary shrink-0" aria-hidden="true">folder_open</span>
+                <span class="font-label text-label-lg text-light-on-surface truncate">Creative Redstone</span>
+              </span>
+              <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant shrink-0" data-chevron aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="folder-creative-redstone" class="pl-gutter-lg flex flex-col gap-gutter-xs border-l border-light-outline-variant ml-gutter-md">
+              <a href="../creative-redstone/CreativeRedstone.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded bg-comb-tint text-light-primary font-label text-label-md">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+                  <span>Console</span>
+                </span>
+                <span class="w-1.5 h-1.5 rounded-full bg-light-primary"></span>
+              </a>
+              <a href="#players-creative" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+                  <span>Players</span>
+                </span>
+                <span class="font-mono text-mono-sm tabular-nums">0/10</span>
+              </a>
+              <a href="#backups-creative" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+                <span>Backups</span>
+              </a>
+              <a href="#settings-creative" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                  <span>Server Settings</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Folder 3: Modded Fabric 1.21 (Collapsed, Online) -->
+          <div class="flex flex-col gap-gutter-xs" data-folder-group>
+            <button type="button" data-folder-toggle="modded-fabric" aria-expanded="false" class="w-full flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container-low border border-transparent hover:bg-light-surface-container hover:border-light-outline-variant text-left transition-colors duration-state-change">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-4 h-4 shrink-0 text-light-secondary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z"></path>
+                </svg>
+                <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant shrink-0" aria-hidden="true">folder</span>
+                <span class="font-label text-label-lg text-light-on-surface truncate">Modded Fabric 1.21</span>
+              </span>
+              <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant shrink-0" data-chevron aria-hidden="true">chevron_right</span>
+            </button>
+
+            <div id="folder-modded-fabric" hidden class="pl-gutter-lg flex flex-col gap-gutter-xs border-l border-light-outline-variant ml-gutter-md">
+              <a href="#console-fabric" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+                <span>Console</span>
+              </a>
+              <a href="#mods-fabric" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">extension</span>
+                <span>Mods (38)</span>
+              </a>
+              <a href="#backups-fabric" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-body-md">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+                <span>Backups</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Local Directory & Host Info -->
+      <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Host Directory</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant truncate">~/Apiary/Servers</span>
+      </footer>
+    </aside>
+
+    <!-- CENTER WORKSPACE: Server Header + Offline Console -->
+    <main class="flex flex-col p-page-margin gap-gutter-lg min-w-0">
+
+      <!-- Server Header & Power Controls -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <!-- Hexagonal Server Status Emblem (Muted / Offline) -->
+          <div id="server-hex-emblem" class="w-11 h-11 flex items-center justify-center shrink-0 relative" aria-hidden="true">
+            <svg id="server-hex-svg" class="w-11 h-11 text-light-surface-container" viewBox="0 0 44 44" fill="currentColor">
+              <path d="M22 2L39.32 12V32L22 42L4.68 32V12L22 2Z" stroke="#857463" stroke-width="1.5"></path>
+            </svg>
+            <span id="server-hex-icon" class="material-symbols-outlined text-title-lg text-light-on-surface-variant absolute">dns</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Creative Redstone</h1>
+              <!-- COMPONENT: badge-error / Stopped -->
+              <span id="server-status-badge" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Stopped</span>
+              </span>
+              <!-- COMPONENT: badge-status -->
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Vanilla 1.21.4</span>
+              </span>
+            </div>
+            <p id="server-uptime-line" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Offline · Last run: 2d ago · Java 21.0.5 (G1GC)</p>
+          </div>
+        </div>
+
+        <!-- Power Controls -->
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary (visible when stopped) -->
+          <button id="btn-start" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary border-b-2 border-light-primary-container hover:bg-light-primary-container active:translate-y-px transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Server</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary (hidden when stopped) -->
+          <button id="btn-restart" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" hidden class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant border-b-2 hover:bg-light-surface-container-low active:translate-y-px transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Restart</span>
+          </button>
+
+          <!-- COMPONENT: button-destructive (hidden when stopped) -->
+          <button id="btn-stop" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" hidden class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-error-container text-light-on-error-container border border-light-error/30 hover:bg-light-error hover:text-light-on-error active:translate-y-px transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-error">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Stop Server</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Console Section (Last Session Log) -->
+      <section aria-label="Server console" class="flex-1 flex flex-col gap-gutter-md min-h-0">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface">Live Console</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">latest.log</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" id="btn-clear-log" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete_sweep</span>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Console Output Stream (Last Shutdown) -->
+        <div id="console-output" class="flex-1 min-h-96 max-h-[620px] overflow-y-auto p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface flex flex-col gap-gutter-xs tabular-nums">
+          <div><span class="text-light-on-surface-variant">[19:04:12]</span> <span class="text-light-secondary font-bold">[INFO]</span> Starting minecraft server version 1.21.4</div>
+          <div><span class="text-light-on-surface-variant">[19:04:12]</span> <span class="text-light-secondary font-bold">[INFO]</span> Loading properties from ~/Apiary/Servers/creative-redstone/server.properties</div>
+          <div><span class="text-light-on-surface-variant">[19:04:13]</span> <span class="text-light-secondary font-bold">[INFO]</span> Default game type: CREATIVE</div>
+          <div><span class="text-light-on-surface-variant">[19:04:14]</span> <span class="text-light-secondary font-bold">[INFO]</span> Starting Minecraft server on *:25566</div>
+          <div><span class="text-light-on-surface-variant">[19:04:16]</span> <span class="text-light-secondary font-bold">[INFO]</span> Preparing level &#34;redstone_lab&#34;</div>
+          <div><span class="text-light-on-surface-variant">[19:04:19]</span> <span class="text-light-secondary font-bold">[INFO]</span> Done (3.112s)! For help, type &#34;help&#34;</div>
+          <div><span class="text-light-on-surface-variant">[19:11:04]</span> <span class="text-light-secondary font-bold">[INFO]</span> RedstoneAlex[/127.0.0.1:55210] logged in with entity id 42 at ([redstone_lab]0.5, -60.0, 0.5)</div>
+          <div><span class="text-light-on-surface-variant">[19:48:30]</span> <span class="text-light-secondary font-bold">[INFO]</span> RedstoneAlex lost connection: Disconnected</div>
+          <div><span class="text-light-on-surface-variant">[19:48:30]</span> <span class="text-light-secondary font-bold">[INFO]</span> RedstoneAlex left the game</div>
+          <div><span class="text-light-on-surface-variant">[19:49:02]</span> <span class="text-light-primary font-bold">[INFO]</span> Stopping the server</div>
+          <div><span class="text-light-on-surface-variant">[19:49:02]</span> <span class="text-light-secondary font-bold">[INFO]</span> Stopping server</div>
+          <div><span class="text-light-on-surface-variant">[19:49:02]</span> <span class="text-light-secondary font-bold">[INFO]</span> Saving players</div>
+          <div><span class="text-light-on-surface-variant">[19:49:02]</span> <span class="text-light-secondary font-bold">[INFO]</span> Saving worlds</div>
+          <div><span class="text-light-on-surface-variant">[19:49:03]</span> <span class="text-light-secondary font-bold">[INFO]</span> Saving chunks for level &#39;ServerLevel[redstone_lab]&#39;/minecraft:overworld</div>
+          <div><span class="text-light-on-surface-variant">[19:49:04]</span> <span class="text-light-secondary font-bold">[INFO]</span> ThreadedAnvilChunkStorage (redstone_lab): All dimensions are saved</div>
+          <div><span class="text-light-on-surface-variant">[19:49:04]</span> <span class="text-light-on-surface-variant font-bold">[INFO]</span> Server stopped cleanly.</div>
+        </div>
+
+        <!-- Console Command Input (Disabled while server is offline) -->
+        <form id="console-form" class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex-1 flex flex-col">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Console Command</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-gutter-md text-light-on-surface-variant font-mono text-mono-md font-bold">&gt;</span>
+              <input id="console-input" type="text" disabled placeholder="Start server to send commands..." class="w-full pl-8 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface placeholder:text-light-on-surface-variant/80 disabled:bg-light-surface-container-low disabled:text-light-on-surface-variant disabled:cursor-not-allowed focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+          </label>
+          <button id="btn-send-cmd" type="submit" disabled class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary border-b-2 border-light-primary-container hover:bg-light-primary-container active:translate-y-px transition-colors duration-state-change ease-state-change disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Send Command</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- RIGHT INSPECTOR RAIL: Live Telemetry & Local Connection (Collapsible) -->
+    <aside id="inspector-rail" class="bg-light-surface-container-low border-l border-light-outline-variant p-gutter-lg flex flex-col">
+      <div id="inspector-collapsed" hidden class="flex flex-col items-center gap-gutter-lg">
+        <button id="btn-expand-inspector" type="button" aria-label="Expand Live Status panel" aria-expanded="false" aria-controls="inspector-rail" title="Expand Live Status" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">right_panel_open</span>
+        </button>
+        <svg class="w-4 h-4 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Server Stopped">
+          <path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z"></path>
+        </svg>
+      </div>
+
+      <div id="inspector-expanded" class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <button id="btn-collapse-inspector" type="button" aria-label="Collapse Live Status panel" aria-expanded="true" aria-controls="inspector-rail" title="Collapse Live Status" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">right_panel_close</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface">Live Status</h2>
+            <span id="inspector-status-label" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Stopped</span>
+          </div>
+        </div>
+
+        <!-- Telemetry Grid: TPS & CPU -->
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">TPS</h3>
+              <svg class="w-3.5 h-3.5 text-light-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z"></path>
+              </svg>
+            </header>
+            <div class="flex items-baseline gap-gutter-xs">
+              <p class="font-headline text-headline-md text-light-on-surface-variant tabular-nums" data-design-text-token="headline-md">--</p>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Offline</span>
+            </div>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-xs">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <h3 class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">CPU</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4 cores</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-xs">
+              <p class="font-headline text-headline-md text-light-on-surface-variant tabular-nums" data-design-text-token="headline-md">0%</p>
+              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">idle</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Memory Usage Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-metric-wide" data-component-type="card" data-component-variant="elevated" class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h3 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Memory Usage</h3>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0%</span>
+          </header>
+          <div class="flex items-baseline gap-gutter-xs">
+            <p class="font-headline text-headline-md text-light-on-surface-variant tabular-nums" data-design-text-token="headline-md">0.0 GB</p>
+            <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">/ 4.0 GB</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+            <div class="h-full w-0 rounded-full bg-light-primary"></div>
+          </div>
+        </article>
+
+        <!-- Active Players Card -->
+        <article class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h3 class="font-label text-label-md text-light-on-surface-variant">Online Players</h3>
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface tabular-nums">
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">0/10</span>
+            </span>
+          </header>
+          <p class="font-body text-body-md text-light-on-surface-variant">No players online</p>
+        </article>
+
+        <!-- Local Connection Card -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm">
+          <header class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Local Connection</h3>
+            <p class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">127.0.0.1:25566</p>
+          </header>
+          <footer class="flex items-center gap-gutter-sm pt-gutter-xs">
+            <button id="btn-copy-ip" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">content_copy</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Copy IP</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">folder_open</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Open Folder</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Quick Backup Snapshot Card -->
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm">
+          <header class="flex flex-col gap-gutter-xs">
+            <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">World Backup</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Last snapshot: 2 days ago (186 MB)</p>
+          </header>
+          <footer class="flex items-center gap-gutter-sm pt-gutter-xs">
+            <button id="btn-snapshot" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Create Snapshot</span>
+            </button>
+          </footer>
+        </article>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    // Collapsible server folders in sidebar
+    document.querySelectorAll('[data-folder-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = 'folder-' + btn.getAttribute('data-folder-toggle');
+        const panel = document.getElementById(targetId);
+        const chevron = btn.querySelector('[data-chevron]');
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!isExpanded));
+        if (panel) panel.hidden = isExpanded;
+        if (chevron) chevron.textContent = isExpanded ? 'chevron_right' : 'expand_more';
+      });
+    });
+
+    // Interactive console command submission
+    const consoleForm = document.getElementById('console-form');
+    const consoleInput = document.getElementById('console-input');
+    const btnSendCmd = document.getElementById('btn-send-cmd');
+    const consoleOutput = document.getElementById('console-output');
+
+    if (consoleForm && consoleInput && consoleOutput) {
+      consoleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (consoleInput.disabled) return;
+        const cmd = consoleInput.value.trim();
+        if (!cmd) return;
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        const line = document.createElement('div');
+        line.innerHTML = `<span class="text-light-on-surface-variant">[${ts}]</span> <span class="text-light-primary font-bold">[CMD]</span> &gt; ${cmd.replace(/</g, '&lt;')}`;
+        consoleOutput.appendChild(line);
+        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        consoleInput.value = '';
+      });
+    }
+
+    // Clear console log
+    const clearBtn = document.getElementById('btn-clear-log');
+    if (clearBtn && consoleOutput) {
+      clearBtn.addEventListener('click', () => {
+        consoleOutput.innerHTML = '<div class="text-light-on-surface-variant">[--:--:--] Console cleared.</div>';
+      });
+    }
+
+    // Power state toggle (Stopped <-> Online)
+    const btnStart = document.getElementById('btn-start');
+    const btnStop = document.getElementById('btn-stop');
+    const btnRestart = document.getElementById('btn-restart');
+    const statusBadge = document.getElementById('server-status-badge');
+    const inspectorStatusLabel = document.getElementById('inspector-status-label');
+    const serverUptimeLine = document.getElementById('server-uptime-line');
+    const serverHexSvg = document.getElementById('server-hex-svg');
+    const serverHexIcon = document.getElementById('server-hex-icon');
+
+    if (btnStart && btnStop && statusBadge) {
+      btnStart.addEventListener('click', () => {
+        btnStart.hidden = true;
+        btnStop.hidden = false;
+        if (btnRestart) btnRestart.hidden = false;
+        statusBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container';
+        statusBadge.querySelector('span').textContent = 'Online';
+        if (inspectorStatusLabel) {
+          inspectorStatusLabel.textContent = 'Running';
+          inspectorStatusLabel.className = 'font-mono text-mono-sm text-light-secondary tabular-nums';
+        }
+        if (serverUptimeLine) serverUptimeLine.textContent = 'Uptime: 00h 00m 04s · Java 21.0.5 (G1GC)';
+        if (serverHexSvg) {
+          serverHexSvg.setAttribute('class', 'w-11 h-11 text-light-secondary-container');
+          serverHexSvg.querySelector('path').setAttribute('stroke', '#006D30');
+        }
+        if (serverHexIcon) serverHexIcon.className = 'material-symbols-outlined text-title-lg text-light-on-secondary-container absolute';
+        if (consoleInput) {
+          consoleInput.disabled = false;
+          consoleInput.placeholder = 'Type a server command (e.g. say Hello, whitelist add, save-all)';
+        }
+        if (btnSendCmd) btnSendCmd.disabled = false;
+      });
+
+      btnStop.addEventListener('click', () => {
+        btnStop.hidden = true;
+        if (btnRestart) btnRestart.hidden = true;
+        btnStart.hidden = false;
+        statusBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container';
+        statusBadge.querySelector('span').textContent = 'Stopped';
+        if (inspectorStatusLabel) {
+          inspectorStatusLabel.textContent = 'Stopped';
+          inspectorStatusLabel.className = 'font-mono text-mono-sm text-light-on-surface-variant tabular-nums';
+        }
+        if (serverUptimeLine) serverUptimeLine.textContent = 'Offline · Last run: 2d ago · Java 21.0.5 (G1GC)';
+        if (serverHexSvg) {
+          serverHexSvg.setAttribute('class', 'w-11 h-11 text-light-surface-container');
+          serverHexSvg.querySelector('path').setAttribute('stroke', '#857463');
+        }
+        if (serverHexIcon) serverHexIcon.className = 'material-symbols-outlined text-title-lg text-light-on-surface-variant absolute';
+        if (consoleInput) {
+          consoleInput.disabled = true;
+          consoleInput.value = '';
+          consoleInput.placeholder = 'Start server to send commands...';
+        }
+        if (btnSendCmd) btnSendCmd.disabled = true;
+      });
+    }
+
+    // Copy IP feedback
+    const copyBtn = document.getElementById('btn-copy-ip');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const label = copyBtn.querySelector('[data-design-text-token]');
+        if (label) {
+          label.textContent = 'Copied!';
+          setTimeout(() => { label.textContent = 'Copy IP'; }, 1500);
+        }
+      });
+    }
+
+    // Collapsible right Live Status inspector rail
+    const appShell = document.getElementById('app-shell');
+    const inspectorRail = document.getElementById('inspector-rail');
+    const inspectorExpanded = document.getElementById('inspector-expanded');
+    const inspectorCollapsed = document.getElementById('inspector-collapsed');
+    const btnCollapseInspector = document.getElementById('btn-collapse-inspector');
+    const btnExpandInspector = document.getElementById('btn-expand-inspector');
+
+    const setInspectorOpen = (open) => {
+      if (!appShell || !inspectorRail || !inspectorExpanded || !inspectorCollapsed) return;
+      inspectorExpanded.hidden = !open;
+      inspectorCollapsed.hidden = open;
+      appShell.classList.toggle('lg:grid-cols-[260px_1fr_300px]', open);
+      appShell.classList.toggle('lg:grid-cols-[260px_1fr_48px]', !open);
+      inspectorRail.classList.toggle('p-gutter-lg', open);
+      inspectorRail.classList.toggle('p-gutter-xs', !open);
+      inspectorRail.classList.toggle('items-center', !open);
+    };
+
+    if (btnCollapseInspector) {
+      btnCollapseInspector.addEventListener('click', () => setInspectorOpen(false));
+    }
+    if (btnExpandInspector) {
+      btnExpandInspector.addEventListener('click', () => setInspectorOpen(true));
+    }
+  </script>
+
+
+</body></html>
