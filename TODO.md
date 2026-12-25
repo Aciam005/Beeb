@@ -162,40 +162,40 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 ## Chapter 4: Rust Backend — Settings, Players, Mods/Plugins & World Backups
 
 ### Server Properties (`src-tauri/src/services/properties.rs`)
-- [ ] Comment-preserving `server.properties` parser and serializer (ordered lines: comments, blanks, `key=value`)
-- [ ] Typed `SimpleServerProperties` getter/setter (MOTD, port, max-players, gamemode, difficulty, view-distance, level-seed, white-list, online-mode, pvp, enable-command-block, level-name, enable-rcon, rcon.port)
-- [ ] Raw UTF-8 `get_raw_properties` / `save_raw_properties` endpoints for `<> Advanced` mode
+- [x] Comment-preserving `server.properties` parser and serializer (ordered lines: comments, blanks, `key=value`)
+- [x] Typed `SimpleServerProperties` getter/setter (MOTD, port, max-players, gamemode, difficulty, view-distance, level-seed, white-list, online-mode, pvp, enable-command-block, level-name, enable-rcon, rcon.port)
+- [x] Raw UTF-8 `get_raw_properties` / `save_raw_properties` endpoints for `<> Advanced` mode
 
 ### Players & Permissions (`src-tauri/src/services/players.rs`)
-- [ ] Parse `whitelist.json`, `ops.json`, `banned-players.json`, and `usercache.json`
-- [ ] Merge with live online players tracked from `ProcessManager` + SLP (with session duration and OP badge)
-- [ ] Online actions via live `stdin` commands: `op`, `deop`, `kick`, `ban`, `pardon`, `whitelist add`, `whitelist remove` (followed by list refresh)
-- [ ] Offline actions via direct JSON edits (resolving UUID from `usercache.json` with clear feedback if player has never joined)
+- [x] Parse `whitelist.json`, `ops.json`, `banned-players.json`, and `usercache.json`
+- [x] Merge with live online players tracked from `ProcessManager` + SLP (with session duration and OP badge)
+- [x] Online actions via live `stdin` commands: `op`, `deop`, `kick`, `ban`, `pardon`, `whitelist add`, `whitelist remove` (followed by list refresh)
+- [x] Offline actions via direct JSON edits (resolving UUID from `usercache.json` with clear feedback if player has never joined)
 
 ### Mods & Plugins (`src-tauri/src/services/mods.rs`)
-- [ ] Resolve target folder automatically (`plugins/` for Paper/Spigot/Purpur/Velocity/BungeeCord, `mods/` for Fabric/Forge/NeoForge/Quilt, selectable switcher if both exist)
-- [ ] Scan `*.jar` (Enabled) and `*.jar.disabled` (Disabled) with file size
-- [ ] Parse real metadata from inside JAR ZIP archives (with clean filename fallback):
-  - [ ] `paper-plugin.yml` / `plugin.yml`
-  - [ ] `fabric.mod.json` / `quilt.mod.json`
-  - [ ] `META-INF/neoforge.mods.toml` / `META-INF/mods.toml`
-- [ ] Implement `toggle_mod` (atomic rename `.jar` ↔ `.jar.disabled`), `install_mod_files` (copy dropped/picked `.jar` files), and `delete_mod`
+- [x] Resolve target folder automatically (`plugins/` for Paper/Spigot/Purpur/Velocity/BungeeCord, `mods/` for Fabric/Forge/NeoForge/Quilt, selectable switcher if both exist)
+- [x] Scan `*.jar` (Enabled) and `*.jar.disabled` (Disabled) with file size
+- [x] Parse real metadata from inside JAR ZIP archives (with clean filename fallback):
+  - [x] `paper-plugin.yml` / `plugin.yml`
+  - [x] `fabric.mod.json` / `quilt.mod.json`
+  - [x] `META-INF/neoforge.mods.toml` / `META-INF/mods.toml`
+- [x] Implement `toggle_mod` (atomic rename `.jar` ↔ `.jar.disabled`), `install_mod_files` (copy dropped/picked `.jar` files), and `delete_mod`
 
 ### World Backups & Safe Restore (`src-tauri/src/services/backups.rs`)
-- [ ] Read `level-name` from `server.properties` (default `world`) and locate `<level-name>`, `<level-name>_nether`, and `<level-name>_the_end`
-- [ ] Store compressed `.tar.gz` archives under `<root_dir>/backups/` (metadata distinguishes `auto` vs `manual` snapshots)
-- [ ] Hot-backup when server is **Online**: send `save-off` → `save-all flush` → wait for `"Saved the game"` (or 3s timeout) → archive on blocking thread → guarantee `save-on` via drop guard even on error
-- [ ] Safe restore workflow:
-  - [ ] If running, gracefully stop server (`was_running = true`)
-  - [ ] Create `pre-restore-<timestamp>.tar.gz` safety copy of current world folders
-  - [ ] Extract archive safely with **Zip-Slip / path-traversal validation** (reject `..` and absolute paths)
-  - [ ] Restart server automatically if `was_running == true`
-- [ ] Background `tokio` auto-backup scheduler respecting each server's `BackupPolicy` (`enabled`, `interval_hours`, `retention_count`)
-- [ ] Retention pruning deletes oldest `auto` snapshots beyond `retention_count` (**never** deletes `manual` snapshots)
+- [x] Read `level-name` from `server.properties` (default `world`) and locate `<level-name>`, `<level-name>_nether`, and `<level-name>_the_end`
+- [x] Store compressed `.tar.gz` archives under `<root_dir>/backups/` (metadata distinguishes `auto` vs `manual` snapshots)
+- [x] Hot-backup when server is **Online**: send `save-off` → `save-all flush` → wait for `"Saved the game"` (or 3s timeout) → archive on blocking thread → guarantee `save-on` via drop guard even on error
+- [x] Safe restore workflow:
+  - [x] If running, gracefully stop server (`was_running = true`)
+  - [x] Create `pre-restore-<timestamp>.tar.gz` safety copy of current world folders
+  - [x] Extract archive safely with **Zip-Slip / path-traversal validation** (reject `..` and absolute paths)
+  - [x] Restart server automatically if `was_running == true`
+- [x] Background `tokio` auto-backup scheduler respecting each server's `BackupPolicy` (`enabled`, `interval_hours`, `retention_count`)
+- [x] Retention pruning deletes oldest `auto` snapshots beyond `retention_count` (**never** deletes `manual` snapshots)
 
 ### Command Registration & App Wiring (`src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`)
-- [ ] Expose all typed Tauri commands for registry, settings, Java, detector, process, telemetry, properties, players, mods, and backups
-- [ ] Register plugins (`dialog`, `opener`, `clipboard-manager`), managed state, tray icon, close interceptor, and auto-backup scheduler in `lib.rs`
+- [x] Expose all typed Tauri commands for registry, settings, Java, detector, process, telemetry, properties, players, mods, and backups
+- [x] Register plugins (`dialog`, `opener`, `clipboard-manager`), managed state, tray icon, close interceptor, and auto-backup scheduler in `lib.rs`
 
 ---
 

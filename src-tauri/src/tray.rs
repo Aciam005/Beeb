@@ -1,4 +1,5 @@
 use crate::models::ServerStatus;
+use crate::services::ops::{graceful_stop_all_gated, OperationGate};
 use crate::services::process::{ActiveServer, ProcessManager, ServerEvent};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::menu::{IsMenuItem, Menu, MenuItem, PredefinedMenuItem};
@@ -44,11 +45,14 @@ pub fn request_quit(app: AppHandle) {
         return;
     }
     let manager = app.state::<ProcessManager>().inner().clone();
+    let gate = app.state::<OperationGate>().inner().clone();
     manager.begin_shutdown();
+    gate.close();
 
     tauri::async_runtime::spawn(async move {
-        let result = manager.graceful_stop_all().await;
+        let result = graceful_stop_all_gated(&manager, &gate).await;
         if !manager.has_active_servers() {
+            gate.wait_for_idle().await;
             app.exit(0);
             return;
         }
@@ -61,6 +65,7 @@ pub fn request_quit(app: AppHandle) {
                 .unwrap_or_else(|| "servers are still running".to_string())
         );
         manager.cancel_shutdown();
+        gate.reopen();
         if let Some(state) = app.try_state::<QuitState>() {
             state.quitting.store(false, Ordering::SeqCst);
         }
