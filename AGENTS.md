@@ -7,7 +7,7 @@ Instructions for AI coding agents working on **Beeb**.
 **Beeb** is an open-source, cross-platform universal desktop Minecraft server manager. It acts as a single local pit stop to register, launch, configure, mod, back up, and monitor existing Minecraft servers without digging through folders.
 
 - **Stack:** Tauri v2 (Rust backend) + React 19 + TypeScript + Vite + Tailwind CSS v4 + Zustand.
-- **Current status:** Chapter 1 is complete — frontend/Tauri scaffolds and Apiary design tokens exist; backend services and UI screens arrive in Chapters 2–5.
+- **Current status:** Chapters 1–2 are complete — frontend/Tauri scaffolds, Apiary design tokens, shared Rust models, Java discovery, universal server detector, and the registry service exist. Chapter 4 exposes Tauri commands and wires the registry; UI screens arrive in Chapter 5.
 - **`TODO.md`** — Canonical chaptered implementation plan and task tracker. Check off items (`- [x]`) as you complete and verify them.
 - **`DESIGN.md`** — **Apiary** design system tokens (light/dark colors, typography, spacing, radii, motion).
 - **Stitch UI references** — Live in `docs/stitch/`: `server_console_live_status/`, `creative_redstone_offline/`, `new_server_setup/`, `server_players_permissions/`, `server_mods_plugins/`, `server_backup_restore/`, `server_configuration_settings/`, plus raw image exports `mascot_729b8e9d_ad1526.png/` and `background_83df39c2_64da2a.png/`.
@@ -26,7 +26,7 @@ Instructions for AI coding agents working on **Beeb**.
   - Tests: `cargo test`
   - Lint: `cargo clippy -- -D warnings`
   - Format: `cargo fmt --check`
-  - Note: first `cargo check` compiles the full Tauri dependency tree and is slow. Crates for later chapters (`chrono`, `sysinfo`, `tar`, `zip`, …) are declared up front per `TODO.md`, so cargo's `unused_dependencies` manifest warnings are expected until Chapters 2–4 use them.
+  - Note: first `cargo check` compiles the full Tauri dependency tree and is slow. Crates for later chapters (`sysinfo`, `tar`, …) are declared up front per `TODO.md`, so cargo's `unused_dependencies` manifest warnings are expected until Chapters 3–4 use them.
 
 ## 3. Architecture & Directory Layout
 
@@ -47,24 +47,29 @@ Planned (Chapter 5):
 - `src/views/` — Screen components (`ConsoleView`, `NewServerView`, `PlayersView`, `ModsView`, `BackupsView`, `SettingsView`).
 
 ### Backend (`src-tauri/`)
-Current scaffold:
-- `Cargo.toml`, `Cargo.lock`, `build.rs` — Package `beeb` (lib `beeb_lib`), `tauri-build`, and all Chapter 1 dependencies.
+Current (Chapters 1–2):
+- `Cargo.toml`, `Cargo.lock`, `build.rs` — Package `beeb` (lib `beeb_lib`), `tauri-build`, and dependencies for all chapters.
 - `src/main.rs` — Thin binary calling `beeb_lib::run()` (no console window in release via `windows_subsystem = "windows"`).
-- `src/lib.rs` — Tauri builder wiring; currently registers the dialog, opener, and clipboard-manager plugins.
+- `src/lib.rs` — Declares `pub mod models;` and `pub mod services;`. Tauri builder still only registers the dialog, opener, and clipboard-manager plugins; no Tauri commands, managed state, or tray are wired yet.
+- `src/models.rs` — Serializable models: `ServerEntry`, `LaunchTarget` (`#[serde(tag = "type")]`: `jar`, `forge_args_file`, `custom_script`), `ServerLoader` (lowercase wire strings: `neoforge`, `bungeecord`, …), `GcPreset` (`aikar_g1gc`, `generational_zgc`, `default_jvm`), `BackupPolicy` (default enabled, 6 hours, keep 10), `ServerStatus`, `JavaInstallation`, `DetectedServerInfo` (includes `max_players` and `level_name`), `AppSettings` (default theme `system`, inspector expanded, minimize-to-tray on), and `BeebError` (`#[serde(tag = "kind")]`, including structured `EulaNotAccepted { server_id }`). Use `ServerEntry::new(...)` for defaults.
+- `src/services/mod.rs` — Module exports plus shared path helpers: display normalization (strips Windows `\\?\`), canonical keys (lowercased on Windows), and descendant checks for protected delete targets.
+- `src/services/java.rs` — `discover_java()` scans `PATH`, `JAVA_HOME`, and per-OS roots (Windows Program Files vendors, `.jdks`, Scoop; macOS JVM dir + Homebrew; Linux `/usr/lib/jvm` + SDKMAN), runs `java -version` without a console window, parses version/major/vendor, deduplicates by canonical path, and sorts newest major first. `recommended_java_major` / `java_mismatch_warning`: `>= 1.20.5` → 21, `1.18–1.20.4` → 17, `1.17.x` → 16, `<= 1.16.5` → 8; unknown/snapshot versions return `None` (no warning).
+- `src/services/detector.rs` — Read-only `detect_server(path)`: resolves the canonical root (JAR parent; Forge/NeoForge args file above `libraries`; script parent), detects loaders/versions from JAR metadata (Quilt before Fabric; Fabric `fabric.mod.json` and real launcher `install.properties`; Purpur before Paper via paperclip markers/`version.json`; Velocity, BungeeCord, Spigot, Vanilla), parses Forge/NeoForge args paths and NeoForge version mapping, unwraps Forge/NeoForge wrapper `.bat`/`.sh` scripts to `ForgeArgsFile` (leaving `user_jvm_args.txt` untouched for Chapter 3), and falls back to `CustomScript`. Reads `eula.txt`, `server.properties` (`server-port`, `max-players`, `level-name`, tolerant of comments, blank values, escapes, and unknown keys), `mods/`, and `plugins/`. Never writes server files and never surfaces secrets such as `rcon.password` or `management-server-secret`.
+- `src/services/registry.rs` — `Registry::load(config_dir)` wraps `Arc<RwLock<...>>`. Persists a JSON array to `servers.json` and an object to `settings.json` via atomic writes (unique temp file in the same dir, `sync_all`, rename), committing in-memory changes only after the write succeeds. Provides list/get/add/update/reorder/settings. `add_server` assigns a UUID and rejects duplicate roots; reorder requires an exact permutation. `remove_server(id, delete_files, is_running)` refuses active servers, validates delete targets for `delete_files` (refuse filesystem roots, home or its ancestors, config dir or its ancestors) before unlinking, unlinks from `servers.json`, then deletes the directory. `config_dir` is injected; Chapter 4 passes Tauri's `app_config_dir()`.
 - `tauri.conf.json` — Window `main` titled **Beeb** (`1280x840`, min `960x640`), identifier `com.beeb.manager`, dev URL `http://localhost:1420`, existing icons.
 - `capabilities/default.json` — Window `main`; permissions `core:default`, `dialog:default`, `opener:default`, `clipboard-manager:default`. Add narrow `core:window:allow-*` permissions only when a frontend call actually needs them, and register the plugin in `lib.rs`. `src-tauri/gen/schemas/` is generated and gitignored.
 
-Planned (Chapters 2–4):
-- `models.rs` — Shared serializable structs/enums and unified `BeebError`.
-- `commands.rs` — Tauri command handlers delegating to services.
+Planned (Chapters 3–4):
+- `commands.rs` — Tauri command handlers delegating to services, including registry wiring with `app_config_dir()`.
 - `tray.rs` — System tray icon, menu, and window close interceptor.
-- `lib.rs` — App wiring (plugins, managed state, tray, auto-backup scheduler).
-- `services/` — Focused modules: `registry.rs`, `java.rs`, `detector.rs`, `process.rs`, `telemetry.rs`, `rcon.rs`, `properties.rs`, `players.rs`, `mods.rs`, `backups.rs`.
+- `lib.rs` — App wiring (plugins, managed state, tray, auto-backup scheduler, invoke handler).
+- `services/` — Remaining modules: `process.rs`, `telemetry.rs`, `rcon.rs` (Chapter 3), then `properties.rs`, `players.rs`, `mods.rs`, `backups.rs` (Chapter 4).
 
 ### App Config Persistence
-Store Beeb metadata in Tauri's `app_config_dir()` using **atomic writes** (`write temp file + rename`):
-- `servers.json` — Registered server entries and per-server configuration.
-- `settings.json` — App preferences (`theme`, `inspector_collapsed`, `minimize_to_tray`).
+Persistence lives in `services/registry.rs`; it receives the config directory through `Registry::load` (wired to Tauri's `app_config_dir()` in Chapter 4) and uses **atomic writes** (`write temp file + sync_all + rename`):
+- `servers.json` — JSON array of `ServerEntry` in sidebar order; UUID `id` assigned by the registry.
+- `settings.json` — `AppSettings` JSON object (`theme`, `inspector_collapsed`, `minimize_to_tray`).
+- Missing files load as defaults; malformed JSON returns `BeebError::Json` without overwriting the file. A failed write leaves in-memory state unchanged and removes the temp file.
 
 ## 4. Core Product & Safety Invariants
 
@@ -72,12 +77,12 @@ Never violate these rules when implementing or refactoring:
 
 1. **Zero-injection universal telemetry:** Never inject helper mods/plugins or silently alter server configs. Collect CPU/RAM/uptime via OS process stats (`sysinfo`), online players/status via console log parsing + native Minecraft Server List Ping (SLP), and use RCON **only** if explicitly enabled and configured by the user. When TPS/ping/coords are unavailable, emit `null` and render `--` honestly—never fabricate metrics.
 2. **Universal launching:** Support `.jar`, Forge/NeoForge `@argsfile` (`win_args.txt`/`unix_args.txt`), and custom startup scripts (`.bat`/`.sh`). Prefer spawning `java` directly for Forge/NeoForge wrapper scripts to preserve PID telemetry and stdin/stdout. On Windows, pass `CREATE_NO_WINDOW` (`0x08000000`) when spawning servers.
-3. **Safe server removal:** Default action is **Remove from Beeb** (unlink from `servers.json` only). Deleting files from disk requires an explicit, unchecked opt-in checkbox plus typing the server name in the confirmation modal. Refuse removal while a server is running, and guard against deleting filesystem roots or home directories.
+3. **Safe server removal:** Default action is **Remove from Beeb** (unlink from `servers.json` only). Deleting files from disk requires an explicit, unchecked opt-in checkbox plus typing the server name in the confirmation modal. Refuse removal while a server is running. For disk deletion, refuse filesystem roots, the user home directory, or any ancestor of the home or Beeb config directory; if the delete target is refused, leave the server registered so unlink-only remains available.
 4. **World-only `.tar.gz` backups & safe restore:** Archive only world folders (`level-name` + `_nether`/`_the_end` when present) under `<server_dir>/backups/`. For live servers, hot-backup with `save-off` → `save-all flush` → archive → **guaranteed `save-on` via drop guard**. Restores must stop a running server, create a `pre-restore` safety copy, validate archive paths against Zip-Slip (`..` / absolute paths), extract, and restart if it was running. Retention pruning must **never** delete `manual` snapshots.
 5. **Safe process & tray lifecycle:** Always attempt graceful shutdown (`stop`, or `end` for Velocity/BungeeCord) with a timeout before force-killing the process tree. Closing the main window while any server is active minimizes to the system tray (with `"Graceful Stop All & Quit"`); exit immediately when all servers are stopped.
 6. **Comment-preserving `server.properties`:** Editing from the Simple settings UI must preserve comments, blank lines, and unknown keys on disk.
 7. **Local JAR Mods/Plugins scope (v1):** Auto-detect `mods/` and/or `plugins/`, parse real metadata inside JARs (`paper-plugin.yml`, `plugin.yml`, `fabric.mod.json`, `quilt.mod.json`, `neoforge.mods.toml`, `mods.toml`), toggle via `.jar` ↔ `.jar.disabled`. Do not add online Modrinth/CurseForge browsing in v1.
-8. **Java detection & mismatch warnings:** Auto-detect installed JDK/JREs and allow per-server custom `java` path overrides; warn on likely MC/Java version mismatches (`>= 1.20.5` → 21, `1.18–1.20.4` → 17, `<= 1.16.5` → 8).
+8. **Java detection & mismatch warnings:** Auto-detect installed JDK/JREs and allow per-server custom `java` path overrides; warn on likely MC/Java version mismatches (`>= 1.20.5` → 21, `1.18–1.20.4` → 17, `1.17.x` → 16, `<= 1.16.5` → 8). Unknown or snapshot MC versions produce no warning.
 
 ## 5. UI & Design Rules (Apiary)
 
@@ -97,5 +102,6 @@ Never violate these rules when implementing or refactoring:
 - Keep changes scoped to the active chapter/task in `TODO.md` and check off completed items.
 - Before finishing a task, run the relevant checks for touched areas:
   - Frontend: `bun run typecheck` and `bun run build`
-  - Backend: `cd src-tauri && cargo test` and `cargo clippy -- -D warnings`
+  - Backend: `cd src-tauri && cargo test`, `cargo clippy --all-targets -- -D warnings`, and `cargo fmt --check`
+- Service modules keep unit tests beside the implementation (mock JARs via `zip::ZipWriter`, temp dirs via the test-only `services::TempDir`). Detector must stay read-only and must never log or return secrets from `server.properties`; typed settings belong to Chapter 4's properties service, not the detector.
 - Report any unverified behavior (e.g., manual GUI checks) clearly rather than assuming it passed.

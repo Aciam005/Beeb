@@ -85,41 +85,41 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 ## Chapter 2: Rust Backend — Data Models, Registry, Universal Detector & Java Discovery
 
 ### Shared Data Models (`src-tauri/src/models.rs`)
-- [ ] Define serializable `ServerEntry` (`id`, `name`, `root_dir`, `launch_target`, `loader`, `mc_version`, `java_path_override`, `memory_gb`, `gc_preset`, `custom_jvm_flags`, `backup_policy`, `rcon_telemetry_enabled`, `last_started_at`, `last_stopped_at`)
-- [ ] Define `LaunchTarget` enum: `Jar { jar_path }`, `ForgeArgsFile { args_file }`, `CustomScript { script_path }`
-- [ ] Define `ServerLoader` enum: `Vanilla`, `Paper`, `Purpur`, `Spigot`, `Fabric`, `Quilt`, `Forge`, `NeoForge`, `Velocity`, `BungeeCord`, `Custom`
-- [ ] Define `GcPreset` enum: `AikarG1GC`, `GenerationalZGC`, `DefaultJvm`
-- [ ] Define `BackupPolicy` (`enabled`, `interval_hours`, `retention_count`)
-- [ ] Define `ServerStatus` enum: `Stopped`, `Starting`, `Online`, `Stopping`, `Crashed`
-- [ ] Define `JavaInstallation` (`path`, `version`, `major`, `vendor`, `source`)
-- [ ] Define `DetectedServerInfo` (`root_dir`, `launch_target`, `loader`, `mc_version`, `has_mods_dir`, `has_plugins_dir`, `eula_accepted`, `server_port`, `suggested_name`)
-- [ ] Define `AppSettings` (`theme`: `light | dark | system`, `inspector_collapsed`, `minimize_to_tray`)
-- [ ] Define unified serializable `BeebError` enum (using `thiserror`) including structured `EulaNotAccepted`
+- [x] Define serializable `ServerEntry` (`id`, `name`, `root_dir`, `launch_target`, `loader`, `mc_version`, `java_path_override`, `memory_gb`, `gc_preset`, `custom_jvm_flags`, `backup_policy`, `rcon_telemetry_enabled`, `last_started_at`, `last_stopped_at`)
+- [x] Define `LaunchTarget` enum: `Jar { jar_path }`, `ForgeArgsFile { args_file }`, `CustomScript { script_path }`
+- [x] Define `ServerLoader` enum: `Vanilla`, `Paper`, `Purpur`, `Spigot`, `Fabric`, `Quilt`, `Forge`, `NeoForge`, `Velocity`, `BungeeCord`, `Custom`
+- [x] Define `GcPreset` enum: `AikarG1GC`, `GenerationalZGC`, `DefaultJvm`
+- [x] Define `BackupPolicy` (`enabled`, `interval_hours`, `retention_count`)
+- [x] Define `ServerStatus` enum: `Stopped`, `Starting`, `Online`, `Stopping`, `Crashed`
+- [x] Define `JavaInstallation` (`path`, `version`, `major`, `vendor`, `source`)
+- [x] Define `DetectedServerInfo` (`root_dir`, `launch_target`, `loader`, `mc_version`, `has_mods_dir`, `has_plugins_dir`, `eula_accepted`, `server_port`, `max_players`, `level_name`, `suggested_name`)
+- [x] Define `AppSettings` (`theme`: `light | dark | system`, `inspector_collapsed`, `minimize_to_tray`)
+- [x] Define unified serializable `BeebError` enum (using `thiserror`) including structured `EulaNotAccepted`
 
 ### Java Discovery (`src-tauri/src/services/java.rs`)
-- [ ] Scan `PATH` and `JAVA_HOME` for `java` / `java.exe`
-- [ ] Scan standard OS install roots:
-  - [ ] Windows: `Program Files\Java`, `Eclipse Adoptium`, `Microsoft`, `Zulu`, `BellSoft`, `Amazon Corretto`, `%USERPROFILE%\.jdks`, Scoop
-  - [ ] macOS: `/Library/Java/JavaVirtualMachines`, Homebrew
-  - [ ] Linux: `/usr/lib/jvm`, SDKMAN
-- [ ] Execute `<java> -version` (reading stderr) to parse exact version string, major version, and vendor; deduplicate by canonical path
-- [ ] Implement `recommended_java_major(mc_version)` (`>= 1.20.5` → Java 21, `1.18–1.20.4` → Java 17, `<= 1.16.5` → Java 8) and mismatch warning helper
+- [x] Scan `PATH` and `JAVA_HOME` for `java` / `java.exe`
+- [x] Scan standard OS install roots:
+  - [x] Windows: `Program Files\Java`, `Eclipse Adoptium`, `Microsoft`, `Zulu`, `BellSoft`, `Amazon Corretto`, `%USERPROFILE%\.jdks`, Scoop
+  - [x] macOS: `/Library/Java/JavaVirtualMachines`, Homebrew
+  - [x] Linux: `/usr/lib/jvm`, SDKMAN
+- [x] Execute `<java> -version` (reading stderr) to parse exact version string, major version, and vendor; deduplicate by canonical path
+- [x] Implement `recommended_java_major(mc_version)` (`>= 1.20.5` → Java 21, `1.18–1.20.4` → Java 17, `1.17.x` → Java 16, `<= 1.16.5` → Java 8) and mismatch warning helper
 
 ### Universal Server Detector (`src-tauri/src/services/detector.rs`)
-- [ ] Validate selected file exists and resolve `root_dir`
-- [ ] For `.jar`: inspect ZIP entries (`META-INF/MANIFEST.MF`, `version.json`, `paperclip.json`, `fabric.mod.json`, `quilt.mod.json`, Velocity/Bungee markers) to detect loader & Minecraft version
-- [ ] For `win_args.txt` / `unix_args.txt`: detect Forge/NeoForge `ForgeArgsFile` target & version
-- [ ] For `run.bat` / `run.sh`: detect if it wraps a Forge/NeoForge `@libraries/net/(minecraftforge|neoforged)/.../win_args.txt|unix_args.txt` and extract direct `ForgeArgsFile` launch (preserving `user_jvm_args.txt`); otherwise fall back to `CustomScript`
-- [ ] Inspect `eula.txt`, `server.properties` (`server-port`, `max-players`, `level-name`), `mods/`, and `plugins/` to populate `DetectedServerInfo`
+- [x] Validate selected file exists and resolve `root_dir`
+- [x] For `.jar`: inspect ZIP entries (`META-INF/MANIFEST.MF`, `version.json`, `paperclip.json`, `fabric.mod.json`, `quilt.mod.json`, Velocity/Bungee markers) to detect loader & Minecraft version
+- [x] For `win_args.txt` / `unix_args.txt`: detect Forge/NeoForge `ForgeArgsFile` target & version
+- [x] For `run.bat` / `run.sh`: detect if it wraps a Forge/NeoForge `@libraries/net/(minecraftforge|neoforged)/.../win_args.txt|unix_args.txt` and extract direct `ForgeArgsFile` launch (preserving `user_jvm_args.txt`); otherwise fall back to `CustomScript`
+- [x] Inspect `eula.txt`, `server.properties` (`server-port`, `max-players`, `level-name`), `mods/`, and `plugins/` to populate `DetectedServerInfo`
 
 ### Registry Store (`src-tauri/src/services/registry.rs`)
-- [ ] Thread-safe `Arc<RwLock<RegistryState>>` backed by Tauri `app_config_dir()`
-- [ ] Implement atomic write (`write temp + rename`) for `servers.json` and `settings.json`
-- [ ] Implement CRUD commands: list, add, update, reorder/get, load/save `settings.json`
-- [ ] Implement `remove_server(id, delete_files: bool)`:
-  - [ ] Refuse if server is currently running
-  - [ ] Always unlink from `servers.json`
-  - [ ] Only if `delete_files == true`, verify `root_dir` is not a filesystem root or user home directory before deleting
+- [x] Thread-safe `Arc<RwLock<...>>` with injected config dir (wired to Tauri `app_config_dir()` in Chapter 4)
+- [x] Implement atomic write (`write temp + rename`) for `servers.json` and `settings.json`
+- [x] Implement CRUD commands: list, add, update, reorder/get, load/save `settings.json`
+- [x] Implement `remove_server(id, delete_files: bool, is_running)`:
+  - [x] Refuse if server is currently running
+  - [x] Always unlink from `servers.json`
+  - [x] Only if `delete_files == true`, verify `root_dir` is not a filesystem root or user home directory before deleting
 
 ---
 
