@@ -2,6 +2,7 @@ use crate::models::{AppSettings, BeebError, ServerEntry};
 use crate::services::{
     canonical_display_path, is_same_or_descendant, normalize_display_path, path_key,
 };
+use chrono::{DateTime, Utc};
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -128,6 +129,30 @@ impl Registry {
         write_json_atomic(&self.config_dir, SERVERS_FILE, &next_servers)?;
         data.servers = next_servers.clone();
         Ok(next_servers)
+    }
+
+    pub fn record_started(&self, id: &str, at: DateTime<Utc>) -> Result<(), BeebError> {
+        self.update_timestamp(id, |entry| entry.last_started_at = Some(at))
+    }
+
+    pub fn record_stopped(&self, id: &str, at: DateTime<Utc>) -> Result<(), BeebError> {
+        self.update_timestamp(id, |entry| entry.last_stopped_at = Some(at))
+    }
+
+    fn update_timestamp(
+        &self,
+        id: &str,
+        update: impl FnOnce(&mut ServerEntry),
+    ) -> Result<(), BeebError> {
+        let mut data = self.write_data();
+        let Some(index) = data.servers.iter().position(|server| server.id == id) else {
+            return Err(BeebError::ServerNotFound { id: id.to_string() });
+        };
+        let mut next_servers = data.servers.clone();
+        update(&mut next_servers[index]);
+        write_json_atomic(&self.config_dir, SERVERS_FILE, &next_servers)?;
+        data.servers = next_servers;
+        Ok(())
     }
 
     pub fn get_settings(&self) -> AppSettings {
@@ -639,6 +664,43 @@ mod tests {
         assert!(matches!(result, Err(BeebError::Io { .. })));
         assert!(registry.list_servers().is_empty());
         assert!(no_temp_files(&config));
+    }
+
+    #[test]
+    fn record_timestamps_preserves_other_fields_and_persists() {
+        let temp = TempDir::new();
+        let root = temp.path().join("server");
+        fs::create_dir_all(&root).unwrap();
+        let config = temp.path().join("config");
+        let registry = Registry::load(&config).unwrap();
+        let added = registry.add_server(entry(&root, "Timed")).unwrap();
+
+        let mut renamed = added.clone();
+        renamed.name = "Timed Renamed".to_string();
+        registry.update_server(renamed).unwrap();
+
+        let started = Utc::now();
+        let stopped = started + chrono::Duration::seconds(5);
+        registry.record_started(&added.id, started).unwrap();
+        registry.record_stopped(&added.id, stopped).unwrap();
+
+        let stored = registry.get_server(&added.id).unwrap();
+        assert_eq!(stored.name, "Timed Renamed");
+        assert_eq!(stored.last_started_at, Some(started));
+        assert_eq!(stored.last_stopped_at, Some(stopped));
+        assert!(no_temp_files(&config));
+        assert_eq!(
+            Registry::load(&config)
+                .unwrap()
+                .get_server(&added.id)
+                .unwrap(),
+            stored
+        );
+
+        assert!(matches!(
+            registry.record_started("missing", started),
+            Err(BeebError::ServerNotFound { .. })
+        ));
     }
 
     #[test]

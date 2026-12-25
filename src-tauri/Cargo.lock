@@ -265,6 +265,7 @@ dependencies = [
  "chrono",
  "dirs",
  "flate2",
+ "libc",
  "regex",
  "serde",
  "serde_json",

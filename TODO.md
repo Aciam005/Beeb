@@ -126,36 +126,36 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 ## Chapter 3: Rust Backend — Process Manager, Live Console, Telemetry & System Tray
 
 ### Process Lifecycle & Live Console (`src-tauri/src/services/process.rs`)
-- [ ] Build `ProcessManager` holding `HashMap<String, RunningServer>` behind `tokio::sync::Mutex`
-- [ ] `start_server(server_id)`:
-  - [ ] Check `eula.txt` for `eula=true` (return structured `EulaNotAccepted` error if missing/false)
-  - [ ] Provide `accept_eula(server_id)` helper that writes/updates `eula.txt`
-  - [ ] Build launch command from `LaunchTarget`, resolved Java binary, `memory_gb`, `gc_preset` (Aikar's G1GC, Generational ZGC, Default JVM), and `custom_jvm_flags`; append `nogui` for JAR/Forge launches
-  - [ ] Spawn via `tokio::process::Command` with `current_dir(root_dir)`, piped `stdin`/`stdout`/`stderr`, and `CREATE_NO_WINDOW` (`0x08000000`) on Windows
-  - [ ] Maintain bounded 2,000-line per-server console ring buffer in memory
-  - [ ] Batch `stdout`/`stderr` line emissions every ~50ms via Tauri event `server:console`
-  - [ ] Parse log level (`INFO`/`WARN`/`ERROR`), timestamp, `"Done (X.XXXs)!"` (`Starting` → `Online`), player join/leave events, and `"Can't keep up!"` overload warnings
-  - [ ] Monitor child exit: transition to `Stopped` (clean exit) or `Crashed` (unexpected non-zero exit), emit `server:status`, update `last_stopped_at`
-- [ ] `send_command(server_id, command)`: write `<command>\n` to stdin, flush, and echo `[CMD] > <command>` to console stream
-- [ ] `stop_server(server_id)`: transition to `Stopping`, send `stop\n` (or `end\n` for Velocity/BungeeCord), await clean exit up to 30s
-- [ ] `kill_server(server_id)`: force-terminate the server process and its entire child process tree
-- [ ] `restart_server(server_id)`: await graceful stop then invoke `start_server`
-- [ ] `read_latest_log(server_id, max_lines)`: return tail of `<root_dir>/logs/latest.log` for offline console display
-- [ ] `graceful_stop_all()`: stop all active servers cleanly (used by tray `"Graceful Stop All & Quit"`)
+- [x] Build `ProcessManager` holding `HashMap<String, RunningServer>` behind `tokio::sync::Mutex`
+- [x] `start_server(server_id)`:
+  - [x] Check `eula.txt` for `eula=true` (return structured `EulaNotAccepted` error if missing/false)
+  - [x] Provide `accept_eula(server_id)` helper that writes/updates `eula.txt`
+  - [x] Build launch command from `LaunchTarget`, resolved Java binary, `memory_gb`, `gc_preset` (Aikar's G1GC, Generational ZGC, Default JVM), and `custom_jvm_flags`; append `nogui` for JAR/Forge launches
+  - [x] Spawn via `tokio::process::Command` with `current_dir(root_dir)`, piped `stdin`/`stdout`/`stderr`, and `CREATE_NO_WINDOW` (`0x08000000`) on Windows
+  - [x] Maintain bounded 2,000-line per-server console ring buffer in memory
+  - [x] Batch `stdout`/`stderr` line emissions every ~50ms via Tauri event `server:console`
+  - [x] Parse log level (`INFO`/`WARN`/`ERROR`), timestamp, `"Done (X.XXXs)!"` (`Starting` → `Online`), player join/leave events, and `"Can't keep up!"` overload warnings
+  - [x] Monitor child exit: transition to `Stopped` (clean exit) or `Crashed` (unexpected non-zero exit), emit `server:status`, update `last_stopped_at`
+- [x] `send_command(server_id, command)`: write `<command>\n` to stdin, flush, and echo `[CMD] > <command>` to console stream
+- [x] `stop_server(server_id)`: transition to `Stopping`, send `stop\n` (or `end\n` for Velocity/BungeeCord), await clean exit up to 30s
+- [x] `kill_server(server_id)`: force-terminate the server process and its entire child process tree
+- [x] `restart_server(server_id)`: await graceful stop then invoke `start_server`
+- [x] `read_latest_log(server_id, max_lines)`: return tail of `<root_dir>/logs/latest.log` for offline console display
+- [x] `graceful_stop_all()`: stop all active servers cleanly (used by tray `"Graceful Stop All & Quit"`)
 
 ### Live Telemetry & Optional RCON (`src-tauri/src/services/telemetry.rs`, `src-tauri/src/services/rcon.rs`)
-- [ ] Background polling loop (every 2s per running server)
-- [ ] OS metrics via `sysinfo::System` refreshing only tracked server PIDs (+ child PIDs) for resident RAM (`bytes`), normalized CPU %, and host logical core count
-- [ ] Native Rust TCP Minecraft Server List Ping (SLP) Handshake (`0x00`) + Status Request (`0x00`) against `127.0.0.1:<port>` (500ms timeout) for online/max player count and sample player list
-- [ ] Minimal Source RCON TCP client (`rcon.rs`), enabled **only** when `enable-rcon=true`, `rcon.password` is set, and user opted in via `rcon_telemetry_enabled`; strictly for non-intrusive `tps` polling
-- [ ] Emit `server:telemetry` with `tps: null` fallback when unavailable (UI renders `--` + overload indicator if `Can't keep up!` occurred within last 60s)
+- [x] Background polling loop (every 2s per running server)
+- [x] OS metrics via `sysinfo::System` refreshing only tracked server PIDs (+ child PIDs) for resident RAM (`bytes`), normalized CPU %, and host logical core count
+- [x] Native Rust TCP Minecraft Server List Ping (SLP) Handshake (`0x00`) + Status Request (`0x00`) against `127.0.0.1:<port>` (500ms timeout) for online/max player count and sample player list
+- [x] Minimal Source RCON TCP client (`rcon.rs`), enabled **only** when `enable-rcon=true`, `rcon.password` is set, and user opted in via `rcon_telemetry_enabled`; non-intrusive TPS polling only (`tps` preferred, vanilla `tick query` as fallback)
+- [x] Emit `server:telemetry` with `tps: null` fallback when unavailable (UI renders `--` + overload indicator if `Can't keep up!` occurred within last 60s)
 
 ### System Tray & Window Close Lifecycle (`src-tauri/src/tray.rs`)
-- [ ] Register Tauri v2 `TrayIconBuilder` using the Beeb mascot icon
-- [ ] Dynamic tray menu: `Show Beeb`, active running server count/list, `Graceful Stop All & Quit`, `Quit`
-- [ ] Intercept `WindowEvent::CloseRequested`:
-  - [ ] If any server is `Starting` / `Online` / `Stopping`: prevent close and hide main window to tray
-  - [ ] If all servers are `Stopped` / `Crashed`: allow immediate clean exit
+- [x] Register Tauri v2 `TrayIconBuilder` using the Beeb mascot icon
+- [x] Dynamic tray menu: `Show Beeb`, active running server count/list, `Graceful Stop All & Quit`, `Quit`
+- [x] Intercept `WindowEvent::CloseRequested`:
+  - [x] If any server is `Starting` / `Online` / `Stopping`: prevent close and hide main window to tray
+  - [x] If all servers are `Stopped` / `Crashed`: allow immediate clean exit
 
 ---
 

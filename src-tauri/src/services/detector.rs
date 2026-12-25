@@ -537,7 +537,7 @@ fn safe_relative_path(reference: &str) -> Option<PathBuf> {
     (!relative.as_os_str().is_empty()).then_some(relative)
 }
 
-fn read_properties_file(path: &Path) -> HashMap<String, String> {
+pub(crate) fn read_properties_file(path: &Path) -> HashMap<String, String> {
     fs::read(path)
         .map(|bytes| parse_java_properties(&String::from_utf8_lossy(&bytes)))
         .unwrap_or_default()

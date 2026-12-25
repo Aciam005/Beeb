@@ -188,6 +188,21 @@ fn collect_platform_candidates(candidates: &mut Vec<(PathBuf, String)>) {
 #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
 fn collect_platform_candidates(_candidates: &mut Vec<(PathBuf, String)>) {}
 
+pub fn probe_java_at(path: &Path) -> Option<JavaInstallation> {
+    let canonical = canonical_display_path(path).unwrap_or_else(|_| path.to_path_buf());
+    if !canonical.is_file() {
+        return None;
+    }
+    let parsed = probe_java(&canonical)?;
+    Some(JavaInstallation {
+        path: canonical,
+        version: parsed.version,
+        major: parsed.major,
+        vendor: parsed.vendor,
+        source: "Custom".to_string(),
+    })
+}
+
 fn probe_java(path: &Path) -> Option<ParsedJava> {
     let mut command = Command::new(path);
     command.arg("-version");
