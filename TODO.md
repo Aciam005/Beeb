@@ -1,0 +1,283 @@
+# Beeb — Implementation TODO
+
+An open-source, cross-platform universal Minecraft server manager built with **Tauri v2**, **Rust**, and **React 19 + TypeScript + Vite + Tailwind CSS v4** — porting all 7 Stitch **Apiary** UI screens into a single local pit stop for starting, stopping, configuring, modding, backing up, and monitoring any Minecraft server.
+
+---
+
+## Locked-In Stack & Product Decisions
+
+| Area | Decision |
+| --- | --- |
+| **Desktop Stack** | Tauri v2 (Rust backend + native WebView) |
+| **Frontend** | React 19 + TypeScript + Vite + Tailwind CSS v4 + Zustand |
+| **Package Manager** | `bun` (`bun.lock`, standard `package.json` compatible with `npm`) |
+| **Fonts & Icons** | Offline bundled Space Grotesk, Lato, Space Mono (`@fontsource/*`) + Material Symbols Outlined |
+| **Universal Launching** | Existing servers via `.jar`, Forge/NeoForge `@argsfile` (`win_args.txt` / `unix_args.txt`), or custom startup scripts (`.bat` / `.sh`), with auto-detection of loader & MC version |
+| **Java Runtimes** | Auto-detect installed JDK/JREs + per-server custom `java` override + MC/Java version mismatch warnings |
+| **Telemetry & Players** | Zero-injection universal first: OS CPU/RAM/uptime (`sysinfo`), console log parsing + native Minecraft Server List Ping (SLP), optional RCON when enabled by user, clean `--` fallbacks when TPS/ping/coords are unavailable |
+| **Mods & Plugins (v1)** | Local JAR management only: auto-detect `mods/` and/or `plugins/`, parse real metadata from inside JARs, drag-and-drop or picker install, enable/disable (`.jar` ↔ `.jar.disabled`), delete |
+| **Backups & Restore** | **World folders only** (`level-name` + `_nether`/`_the_end` when present) in `<server_dir>/backups/` as `.tar.gz`; hot-backup (`save-off` → `save-all flush` → archive → `save-on`); auto-backup scheduler + retention pruning; safe restore (stop → safety copy → extract → restart) |
+| **Server Removal Safety** | Safe **Remove from Beeb** (unlink only) by default; opt-in unchecked checkbox + server-name confirmation inside the modal to also delete files from disk |
+| **App Lifecycle** | Minimize to **system tray** while any server is running (active server list + "Graceful Stop All & Quit"); exit immediately when all servers are stopped |
+| **Theme & Branding** | Standardized **Beeb** branding everywhere; **Light / Dark / System** theme toggle using `DESIGN.md` tokens; mascot artwork in sidebar header & hero artwork in empty state |
+| **Stitch Reference Files** | Moved into `docs/stitch/`; artwork copied into `src/assets/` |
+
+---
+
+## Chapter 0: Prerequisites & Environment
+
+- [x] Update Rust toolchain via `rustup update stable` (`rustc 1.101.0`, `cargo 1.101.0` verified)
+- [x] Verify `bun` is installed (`1.4.0`)
+- [x] Verify Microsoft Edge WebView2 runtime is present (`159.0.4402.78`)
+- [x] Verify Java is available on `PATH`
+- [ ] Verify MSVC C++ Build Tools linker (`link.exe`) is available on `PATH` / Developer PowerShell when running first `cargo` build
+- [ ] Note: `rustup` self-update printed a benign symlink warning on `cargo-miri.exe` (does not affect `rustc`/`cargo` `1.101.0`)
+
+---
+
+## Chapter 1: Repo Reorganization, Tauri v2 Scaffold & Apiary Design System
+
+### Repo Cleanup & Assets
+- [ ] Move the 7 Stitch screen folders into `docs/stitch/`:
+  - [ ] `creative_redstone_offline/` → `docs/stitch/creative_redstone_offline/`
+  - [ ] `new_server_setup/` → `docs/stitch/new_server_setup/`
+  - [ ] `server_backup_restore/` → `docs/stitch/server_backup_restore/`
+  - [ ] `server_configuration_settings/` → `docs/stitch/server_configuration_settings/`
+  - [ ] `server_console_live_status/` → `docs/stitch/server_console_live_status/`
+  - [ ] `server_mods_plugins/` → `docs/stitch/server_mods_plugins/`
+  - [ ] `server_players_permissions/` → `docs/stitch/server_players_permissions/`
+- [ ] Move the 2 raw image export folders into `docs/stitch/`:
+  - [ ] `mascot_729b8e9d_ad1526.png/` → `docs/stitch/mascot_729b8e9d_ad1526.png/`
+  - [ ] `background_83df39c2_64da2a.png/` → `docs/stitch/background_83df39c2_64da2a.png/`
+- [ ] Copy mascot artwork to `src/assets/mascot.png` (and generate Tauri app/tray icons from it)
+- [ ] Copy honeycomb-box bee illustration to `src/assets/hero-hive.png` (used in zero-servers empty state)
+- [ ] Update `.gitignore` to include `node_modules/`, `dist/`, `src-tauri/target/`, and `*.local`
+
+### Frontend Scaffold (Vite + React 19 + TS + Tailwind v4)
+- [ ] Create `package.json` using `bun` with scripts: `dev`, `build`, `preview`, `typecheck` (`tsc --noEmit`), `tauri`
+- [ ] Install frontend dependencies:
+  - [ ] `react`, `react-dom`, `zustand`
+  - [ ] `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-opener`, `@tauri-apps/plugin-clipboard-manager`
+  - [ ] Offline fonts & icons: `@fontsource/space-grotesk`, `@fontsource/lato`, `@fontsource/space-mono`, `material-symbols`
+- [ ] Install dev dependencies: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/vite`
+- [ ] Create `vite.config.ts`, `tsconfig.json`, and `index.html` (title: `Beeb`)
+
+### Apiary Design System
+- [ ] Create `src/styles/apiary.css` with all `DESIGN.md` tokens mapped to CSS custom properties:
+  - [ ] Full `:root` light palette (`primary`, `secondary`, `tertiary`, `error`, `surface` containers, `outline`/`outline-variant`, `honey-gold`, `comb-tint`)
+  - [ ] Full `.dark` dark palette from `DESIGN.md`
+  - [ ] Tailwind `@theme` mappings for colors, spacing (`gutter-xs`..`section`, `page-margin`), radii (`sm`..`xl`), typography roles (`display-lg`..`mono-sm`), and motion timings (`100ms` / `200ms` / `140ms`)
+
+### Tauri v2 Scaffold (`src-tauri/`)
+- [ ] Create `src-tauri/Cargo.toml` with dependencies:
+  - [ ] `tauri = { version = "2", features = ["tray-icon"] }`
+  - [ ] `tauri-plugin-dialog`, `tauri-plugin-opener`, `tauri-plugin-clipboard-manager`
+  - [ ] `tokio = { version = "1", features = ["full"] }`
+  - [ ] `serde`, `serde_json`, `uuid`, `chrono`, `thiserror`, `regex`
+  - [ ] `sysinfo`, `zip`, `flate2`, `tar`, `walkdir`, `dirs`
+- [ ] Create `src-tauri/tauri.conf.json` (title `Beeb`, identifier `com.beeb.manager`, default `1280x840`, min `960x640`)
+- [ ] Create `src-tauri/capabilities/default.json` with required permissions for dialog, opener, clipboard, events, and window management
+
+---
+
+## Chapter 2: Rust Backend — Data Models, Registry, Universal Detector & Java Discovery
+
+### Shared Data Models (`src-tauri/src/models.rs`)
+- [ ] Define serializable `ServerEntry` (`id`, `name`, `root_dir`, `launch_target`, `loader`, `mc_version`, `java_path_override`, `memory_gb`, `gc_preset`, `custom_jvm_flags`, `backup_policy`, `rcon_telemetry_enabled`, `last_started_at`, `last_stopped_at`)
+- [ ] Define `LaunchTarget` enum: `Jar { jar_path }`, `ForgeArgsFile { args_file }`, `CustomScript { script_path }`
+- [ ] Define `ServerLoader` enum: `Vanilla`, `Paper`, `Purpur`, `Spigot`, `Fabric`, `Quilt`, `Forge`, `NeoForge`, `Velocity`, `BungeeCord`, `Custom`
+- [ ] Define `GcPreset` enum: `AikarG1GC`, `GenerationalZGC`, `DefaultJvm`
+- [ ] Define `BackupPolicy` (`enabled`, `interval_hours`, `retention_count`)
+- [ ] Define `ServerStatus` enum: `Stopped`, `Starting`, `Online`, `Stopping`, `Crashed`
+- [ ] Define `JavaInstallation` (`path`, `version`, `major`, `vendor`, `source`)
+- [ ] Define `DetectedServerInfo` (`root_dir`, `launch_target`, `loader`, `mc_version`, `has_mods_dir`, `has_plugins_dir`, `eula_accepted`, `server_port`, `suggested_name`)
+- [ ] Define `AppSettings` (`theme`: `light | dark | system`, `inspector_collapsed`, `minimize_to_tray`)
+- [ ] Define unified serializable `BeebError` enum (using `thiserror`) including structured `EulaNotAccepted`
+
+### Java Discovery (`src-tauri/src/services/java.rs`)
+- [ ] Scan `PATH` and `JAVA_HOME` for `java` / `java.exe`
+- [ ] Scan standard OS install roots:
+  - [ ] Windows: `Program Files\Java`, `Eclipse Adoptium`, `Microsoft`, `Zulu`, `BellSoft`, `Amazon Corretto`, `%USERPROFILE%\.jdks`, Scoop
+  - [ ] macOS: `/Library/Java/JavaVirtualMachines`, Homebrew
+  - [ ] Linux: `/usr/lib/jvm`, SDKMAN
+- [ ] Execute `<java> -version` (reading stderr) to parse exact version string, major version, and vendor; deduplicate by canonical path
+- [ ] Implement `recommended_java_major(mc_version)` (`>= 1.20.5` → Java 21, `1.18–1.20.4` → Java 17, `<= 1.16.5` → Java 8) and mismatch warning helper
+
+### Universal Server Detector (`src-tauri/src/services/detector.rs`)
+- [ ] Validate selected file exists and resolve `root_dir`
+- [ ] For `.jar`: inspect ZIP entries (`META-INF/MANIFEST.MF`, `version.json`, `paperclip.json`, `fabric.mod.json`, `quilt.mod.json`, Velocity/Bungee markers) to detect loader & Minecraft version
+- [ ] For `win_args.txt` / `unix_args.txt`: detect Forge/NeoForge `ForgeArgsFile` target & version
+- [ ] For `run.bat` / `run.sh`: detect if it wraps a Forge/NeoForge `@libraries/net/(minecraftforge|neoforged)/.../win_args.txt|unix_args.txt` and extract direct `ForgeArgsFile` launch (preserving `user_jvm_args.txt`); otherwise fall back to `CustomScript`
+- [ ] Inspect `eula.txt`, `server.properties` (`server-port`, `max-players`, `level-name`), `mods/`, and `plugins/` to populate `DetectedServerInfo`
+
+### Registry Store (`src-tauri/src/services/registry.rs`)
+- [ ] Thread-safe `Arc<RwLock<RegistryState>>` backed by Tauri `app_config_dir()`
+- [ ] Implement atomic write (`write temp + rename`) for `servers.json` and `settings.json`
+- [ ] Implement CRUD commands: list, add, update, reorder/get, load/save `settings.json`
+- [ ] Implement `remove_server(id, delete_files: bool)`:
+  - [ ] Refuse if server is currently running
+  - [ ] Always unlink from `servers.json`
+  - [ ] Only if `delete_files == true`, verify `root_dir` is not a filesystem root or user home directory before deleting
+
+---
+
+## Chapter 3: Rust Backend — Process Manager, Live Console, Telemetry & System Tray
+
+### Process Lifecycle & Live Console (`src-tauri/src/services/process.rs`)
+- [ ] Build `ProcessManager` holding `HashMap<String, RunningServer>` behind `tokio::sync::Mutex`
+- [ ] `start_server(server_id)`:
+  - [ ] Check `eula.txt` for `eula=true` (return structured `EulaNotAccepted` error if missing/false)
+  - [ ] Provide `accept_eula(server_id)` helper that writes/updates `eula.txt`
+  - [ ] Build launch command from `LaunchTarget`, resolved Java binary, `memory_gb`, `gc_preset` (Aikar's G1GC, Generational ZGC, Default JVM), and `custom_jvm_flags`; append `nogui` for JAR/Forge launches
+  - [ ] Spawn via `tokio::process::Command` with `current_dir(root_dir)`, piped `stdin`/`stdout`/`stderr`, and `CREATE_NO_WINDOW` (`0x08000000`) on Windows
+  - [ ] Maintain bounded 2,000-line per-server console ring buffer in memory
+  - [ ] Batch `stdout`/`stderr` line emissions every ~50ms via Tauri event `server:console`
+  - [ ] Parse log level (`INFO`/`WARN`/`ERROR`), timestamp, `"Done (X.XXXs)!"` (`Starting` → `Online`), player join/leave events, and `"Can't keep up!"` overload warnings
+  - [ ] Monitor child exit: transition to `Stopped` (clean exit) or `Crashed` (unexpected non-zero exit), emit `server:status`, update `last_stopped_at`
+- [ ] `send_command(server_id, command)`: write `<command>\n` to stdin, flush, and echo `[CMD] > <command>` to console stream
+- [ ] `stop_server(server_id)`: transition to `Stopping`, send `stop\n` (or `end\n` for Velocity/BungeeCord), await clean exit up to 30s
+- [ ] `kill_server(server_id)`: force-terminate the server process and its entire child process tree
+- [ ] `restart_server(server_id)`: await graceful stop then invoke `start_server`
+- [ ] `read_latest_log(server_id, max_lines)`: return tail of `<root_dir>/logs/latest.log` for offline console display
+- [ ] `graceful_stop_all()`: stop all active servers cleanly (used by tray `"Graceful Stop All & Quit"`)
+
+### Live Telemetry & Optional RCON (`src-tauri/src/services/telemetry.rs`, `src-tauri/src/services/rcon.rs`)
+- [ ] Background polling loop (every 2s per running server)
+- [ ] OS metrics via `sysinfo::System` refreshing only tracked server PIDs (+ child PIDs) for resident RAM (`bytes`), normalized CPU %, and host logical core count
+- [ ] Native Rust TCP Minecraft Server List Ping (SLP) Handshake (`0x00`) + Status Request (`0x00`) against `127.0.0.1:<port>` (500ms timeout) for online/max player count and sample player list
+- [ ] Minimal Source RCON TCP client (`rcon.rs`), enabled **only** when `enable-rcon=true`, `rcon.password` is set, and user opted in via `rcon_telemetry_enabled`; strictly for non-intrusive `tps` polling
+- [ ] Emit `server:telemetry` with `tps: null` fallback when unavailable (UI renders `--` + overload indicator if `Can't keep up!` occurred within last 60s)
+
+### System Tray & Window Close Lifecycle (`src-tauri/src/tray.rs`)
+- [ ] Register Tauri v2 `TrayIconBuilder` using the Beeb mascot icon
+- [ ] Dynamic tray menu: `Show Beeb`, active running server count/list, `Graceful Stop All & Quit`, `Quit`
+- [ ] Intercept `WindowEvent::CloseRequested`:
+  - [ ] If any server is `Starting` / `Online` / `Stopping`: prevent close and hide main window to tray
+  - [ ] If all servers are `Stopped` / `Crashed`: allow immediate clean exit
+
+---
+
+## Chapter 4: Rust Backend — Settings, Players, Mods/Plugins & World Backups
+
+### Server Properties (`src-tauri/src/services/properties.rs`)
+- [ ] Comment-preserving `server.properties` parser and serializer (ordered lines: comments, blanks, `key=value`)
+- [ ] Typed `SimpleServerProperties` getter/setter (MOTD, port, max-players, gamemode, difficulty, view-distance, level-seed, white-list, online-mode, pvp, enable-command-block, level-name, enable-rcon, rcon.port)
+- [ ] Raw UTF-8 `get_raw_properties` / `save_raw_properties` endpoints for `<> Advanced` mode
+
+### Players & Permissions (`src-tauri/src/services/players.rs`)
+- [ ] Parse `whitelist.json`, `ops.json`, `banned-players.json`, and `usercache.json`
+- [ ] Merge with live online players tracked from `ProcessManager` + SLP (with session duration and OP badge)
+- [ ] Online actions via live `stdin` commands: `op`, `deop`, `kick`, `ban`, `pardon`, `whitelist add`, `whitelist remove` (followed by list refresh)
+- [ ] Offline actions via direct JSON edits (resolving UUID from `usercache.json` with clear feedback if player has never joined)
+
+### Mods & Plugins (`src-tauri/src/services/mods.rs`)
+- [ ] Resolve target folder automatically (`plugins/` for Paper/Spigot/Purpur/Velocity/BungeeCord, `mods/` for Fabric/Forge/NeoForge/Quilt, selectable switcher if both exist)
+- [ ] Scan `*.jar` (Enabled) and `*.jar.disabled` (Disabled) with file size
+- [ ] Parse real metadata from inside JAR ZIP archives (with clean filename fallback):
+  - [ ] `paper-plugin.yml` / `plugin.yml`
+  - [ ] `fabric.mod.json` / `quilt.mod.json`
+  - [ ] `META-INF/neoforge.mods.toml` / `META-INF/mods.toml`
+- [ ] Implement `toggle_mod` (atomic rename `.jar` ↔ `.jar.disabled`), `install_mod_files` (copy dropped/picked `.jar` files), and `delete_mod`
+
+### World Backups & Safe Restore (`src-tauri/src/services/backups.rs`)
+- [ ] Read `level-name` from `server.properties` (default `world`) and locate `<level-name>`, `<level-name>_nether`, and `<level-name>_the_end`
+- [ ] Store compressed `.tar.gz` archives under `<root_dir>/backups/` (metadata distinguishes `auto` vs `manual` snapshots)
+- [ ] Hot-backup when server is **Online**: send `save-off` → `save-all flush` → wait for `"Saved the game"` (or 3s timeout) → archive on blocking thread → guarantee `save-on` via drop guard even on error
+- [ ] Safe restore workflow:
+  - [ ] If running, gracefully stop server (`was_running = true`)
+  - [ ] Create `pre-restore-<timestamp>.tar.gz` safety copy of current world folders
+  - [ ] Extract archive safely with **Zip-Slip / path-traversal validation** (reject `..` and absolute paths)
+  - [ ] Restart server automatically if `was_running == true`
+- [ ] Background `tokio` auto-backup scheduler respecting each server's `BackupPolicy` (`enabled`, `interval_hours`, `retention_count`)
+- [ ] Retention pruning deletes oldest `auto` snapshots beyond `retention_count` (**never** deletes `manual` snapshots)
+
+### Command Registration & App Wiring (`src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`)
+- [ ] Expose all typed Tauri commands for registry, settings, Java, detector, process, telemetry, properties, players, mods, and backups
+- [ ] Register plugins (`dialog`, `opener`, `clipboard-manager`), managed state, tray icon, close interceptor, and auto-backup scheduler in `lib.rs`
+
+---
+
+## Chapter 5: Frontend — Apiary Shell, State Store & All 7 Stitch Screens
+
+### Types, IPC Client & Store
+- [ ] Create `src/types/beeb.ts` mirroring Rust models
+- [ ] Create `src/lib/tauri.ts` with typed wrappers for all `invoke()` commands and `listen()` event subscriptions (`server:console`, `server:status`, `server:telemetry`, `backup:progress`)
+- [ ] Create `src/store/useBeebStore.ts` (Zustand): servers list, active server ID + active view, runtime status/telemetry map, bounded console ring buffer per server, theme (`light | dark | system`), inspector collapsed state
+
+### Shared Shell & Components (`src/components/`)
+- [ ] `AppShell.tsx` — 3-column layout matching Stitch (`260px` sidebar | fluid center workspace | `300px`/`48px` collapsible right Live Status rail)
+- [ ] `Sidebar.tsx` — Beeb mascot emblem, `"Beeb"` + `"Local Hive 0.1"`, `+ New Server` button, collapsible Server Folders accordion with hexagonal status indicators, nested links (`Console`, `Players`, `Mods`/`Plugins` hidden for Vanilla, `Backups`, `Server Settings`), footer theme toggle (`Light / Dark / System`)
+- [ ] `ServerHeader.tsx` — shared header across server views with hexagonal emblem, title, Status badge, Loader/Version badge, Uptime + Java + GC subtitle, power controls (`Start Server`, `Restart`, `Stop Server`, `Force Kill` when stuck stopping)
+- [ ] `InspectorRail.tsx` — collapsible Live Status rail (`TPS` with `--`/overload fallback, `CPU %` + core count, `Memory Usage` bar, `Online Players`, `Local Connection` with `Copy IP` + `Open Folder`, `World Backup` quick card with `Create Snapshot`)
+- [ ] `EmptyState.tsx` — welcome screen featuring `src/assets/hero-hive.png` and `"Add Your First Server"` CTA
+- [ ] `Modals.tsx`:
+  - [ ] `EulaModal` (accept Minecraft EULA and immediately start)
+  - [ ] `RemoveServerModal` (safe unlink by default + unchecked disk-delete checkbox requiring typing the server name)
+  - [ ] `RestoreBackupModal` (confirms stop → safety copy → restore → restart flow)
+
+### All 7 Stitch Views (`src/views/`)
+- [ ] `ConsoleView.tsx` (ports `server_console_live_status` & `creative_redstone_offline`):
+  - [ ] Color-coded timestamps and `[INFO]` / `[WARN]` / `[ERROR]` / `[CMD]` tags
+  - [ ] Auto-scroll with manual scroll-lock detection + `Clear` button
+  - [ ] Tail of `latest.log` when stopped
+  - [ ] Command input with Up/Down command history arrows; disabled prompt when stopped
+- [ ] `NewServerView.tsx` (ports `new_server_setup`):
+  - [ ] Server Name input + Path to `.jar` / `win_args.txt` / `unix_args.txt` / `run.bat` / `run.sh` + native `Browse` dialog
+  - [ ] Right inspector live preview card showing validation badge, detected loader/MC version, detected port, and Java mismatch warning
+- [ ] `PlayersView.tsx` (ports `server_players_permissions`):
+  - [ ] Filter tabs (`Online`, `Whitelist`, `Operators`, `Banned`), live search, collapsible inline `+ Add Player` bar
+  - [ ] Hexagonal initials avatars, online dot, session duration / role badge, `OP`/`De-OP`, `Kick`, `Ban`, `Pardon`, whitelist remove actions
+- [ ] `ModsView.tsx` (ports `server_mods_plugins`):
+  - [ ] Folder path + hybrid switcher (when both `mods/` and `plugins/` exist), `Open Folder`, `Install .jar` multi-file picker, native Tauri file drag-and-drop overlay
+  - [ ] Filter tabs (`All`, `Enabled`, `Disabled`), search, parsed name/version/size/status, `Enable`/`Disable` toggle, delete, `"Restart server to apply changes"` banner when modified while online
+- [ ] `BackupsView.tsx` (ports `server_backup_restore`):
+  - [ ] Summary strip: editable **Auto-Backup** card (toggle Active, interval hours, retention count), **Storage Used** card, **Latest Snapshot** card
+  - [ ] Archive list with `Auto`/`Manual` badge, size, `Restore`, and delete actions + restore safety note + live progress state
+- [ ] `SettingsView.tsx` (ports `server_configuration_settings`):
+  - [ ] Action bar: `<> Advanced` raw `server.properties` toggle, `Reset`, `Save Changes` (dirty-state indicator + toast feedback)
+  - [ ] **General & World** (MOTD, Port, Max Players, Gamemode, Difficulty, View Distance, World Seed)
+  - [ ] **Gameplay & Security** (Whitelist, Online Mode, PvP, Command Blocks, optional RCON telemetry toggle)
+  - [ ] **JVM & Memory Allocation** (auto-detected Java runtime selector + custom Browse + version mismatch warning, Max RAM GB, GC preset, Startup Flags)
+  - [ ] **Danger Zone** (Remove Server from Beeb → opens safe `RemoveServerModal`)
+
+---
+
+## Chapter 6: Verification, Automated Tests & Open-Source Polish
+
+### Automated Backend Tests (`cd src-tauri && cargo test`)
+- [ ] `detector` tests: mock JARs (Vanilla, Paper, Fabric), Forge `win_args.txt` / `run.bat`, custom scripts
+- [ ] `properties` tests: round-trip comment preservation, key updates, raw save/load
+- [ ] `players` tests: JSON list read/write and log join/leave regex parsing
+- [ ] `mods` tests: JAR metadata parsing (`plugin.yml`, `fabric.mod.json`, `mods.toml`), `.jar` ↔ `.jar.disabled` toggle, delete
+- [ ] `backups` tests: world-only `.tar.gz` creation (including `_nether`/`_the_end`), retention pruning (preserving `manual`), Zip-Slip path-traversal rejection, safe restore with safety copy
+- [ ] `registry` tests: atomic save/load and unlink vs disk-delete safety guards
+
+### Static Checks & Build
+- [ ] `cd src-tauri && cargo check`
+- [ ] `cd src-tauri && cargo clippy -- -D warnings`
+- [ ] `bun run typecheck` (`tsc --noEmit`)
+- [ ] `bun run build` (`vite build`) — verify offline fonts & icons bundle cleanly
+
+### Manual Desktop Verification (`bun run tauri dev`)
+- [ ] Empty state renders with honeycomb-box bee illustration (`hero-hive.png`)
+- [ ] Light / Dark / System theme toggle matches `DESIGN.md`
+- [ ] Register a real local Minecraft server → auto-detects loader/version and appears in sidebar
+- [ ] Start server → EULA modal prompts if missing/false → live console streams → status transitions `Starting` → `Online` → Live Status rail updates CPU/RAM/IP and collapses/expands
+- [ ] Send console commands (`help`, `list`, `say hello`) and verify Up/Down command history
+- [ ] Edit settings in Simple mode and `<> Advanced` raw mode → verify comments preserved on disk
+- [ ] Install, disable (`.jar.disabled`), re-enable, and delete a `.jar` in Mods/Plugins
+- [ ] Create manual world snapshot → verify `.tar.gz` holds only world folders → test Restore (safety copy + clean restart)
+- [ ] Close window while server is running → minimizes to system tray → test `"Graceful Stop All & Quit"`
+- [ ] Test Remove Server default (unlink only) → verify server folder stays intact on disk
+
+### Documentation
+- [ ] Update `README.md` with open-source dev/build instructions, feature summary, and screenshots
+
+---
+
+## Future Roadmap (v2+ / Out of Scope for v1)
+
+- [ ] Online **Modrinth** (and optionally CurseForge) browser filtered by detected loader & MC version
+- [ ] In-app **Create New Server** wizard to download Vanilla/Paper/Fabric/NeoForge jars directly
+- [ ] Managed **Java Runtime Downloader** (Adoptium/Temurin API for Java 8/17/21)
+- [ ] Optional **Beeb Companion Plugin/Mod** (Paper & Fabric) for exact live TPS, per-player ping, and player coordinates
