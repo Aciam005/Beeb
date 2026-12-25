@@ -1,11 +1,21 @@
+pub mod backups;
 pub mod detector;
 pub mod java;
+pub mod mods;
+pub mod ops;
+pub mod players;
 pub mod process;
+pub mod properties;
 pub mod rcon;
 pub mod registry;
 pub mod telemetry;
 
+use crate::models::BeebError;
+use serde::Serialize;
+use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
+use uuid::Uuid;
 
 fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
     #[cfg(windows)]
@@ -58,6 +68,55 @@ pub(crate) fn is_same_or_descendant(child: &Path, ancestor: &Path) -> bool {
         format!("{ancestor}{}", std::path::MAIN_SEPARATOR)
     };
     child.starts_with(&prefix)
+}
+
+pub(crate) fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> Result<(), BeebError> {
+    let parent = path.parent().ok_or_else(|| BeebError::Io {
+        message: format!("Path has no parent directory: {}", path.display()),
+    })?;
+    fs::create_dir_all(parent).map_err(|error| BeebError::Io {
+        message: format!("Failed to create {}: {error}", parent.display()),
+    })?;
+    let file_name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("file");
+    let temp_path = parent.join(format!(".{file_name}.{}.tmp", Uuid::new_v4()));
+    let write_result = (|| -> std::io::Result<()> {
+        let mut file = fs::File::create(&temp_path)?;
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp_path, path)
+    })();
+    if let Err(error) = write_result {
+        let _ = fs::remove_file(&temp_path);
+        return Err(BeebError::Io {
+            message: format!("Failed to write {}: {error}", path.display()),
+        });
+    }
+    Ok(())
+}
+
+pub(crate) fn write_json_atomic<T: Serialize>(path: &Path, value: &T) -> Result<(), BeebError> {
+    let mut bytes = serde_json::to_vec_pretty(value)?;
+    bytes.push(b'\n');
+    write_bytes_atomic(path, &bytes)
+}
+
+pub(crate) fn read_json_or_default<T>(path: &Path) -> Result<T, BeebError>
+where
+    T: serde::de::DeserializeOwned + Default,
+{
+    match fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| BeebError::Json {
+            message: format!("{}: {error}", path.display()),
+        }),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(T::default()),
+        Err(error) => Err(BeebError::Io {
+            message: format!("Failed to read {}: {error}", path.display()),
+        }),
+    }
 }
 
 #[cfg(test)]

@@ -3,7 +3,7 @@ use crate::services::canonical_display_path;
 use regex::Regex;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
-use std::fs::{self, File};
+use std::fs::File;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 use std::sync::OnceLock;
@@ -538,102 +538,18 @@ fn safe_relative_path(reference: &str) -> Option<PathBuf> {
 }
 
 pub(crate) fn read_properties_file(path: &Path) -> HashMap<String, String> {
-    fs::read(path)
-        .map(|bytes| parse_java_properties(&String::from_utf8_lossy(&bytes)))
-        .unwrap_or_default()
+    crate::services::properties::read_property_map(path)
 }
 
 fn parse_java_properties(text: &str) -> HashMap<String, String> {
-    let mut properties = HashMap::new();
-    for raw_line in text.lines() {
-        let line = raw_line.trim_start_matches([' ', '\t', '\u{000C}']);
-        if line.is_empty() || line.starts_with('#') || line.starts_with('!') {
-            continue;
-        }
-        if let Some((key, value)) = split_property_line(line) {
-            properties.insert(unescape_property(&key), unescape_property(&value));
-        }
-    }
-    properties
-}
-
-fn split_property_line(line: &str) -> Option<(String, String)> {
-    const WHITESPACE: [char; 3] = [' ', '\t', '\u{000C}'];
-    let mut escaped = false;
-    let mut separator = None;
-    for (index, ch) in line.char_indices() {
-        if escaped {
-            escaped = false;
-            continue;
-        }
-        if ch == '\\' {
-            escaped = true;
-            continue;
-        }
-        if ch == '=' || ch == ':' || WHITESPACE.contains(&ch) {
-            separator = Some((index, ch));
-            break;
-        }
-    }
-    let (key, rest, separator) = match separator {
-        Some((index, ch)) => (&line[..index], &line[index + ch.len_utf8()..], Some(ch)),
-        None => (line, "", None),
-    };
-    let key = key.trim_end_matches(WHITESPACE);
-    if key.is_empty() {
-        return None;
-    }
-    let value = match separator {
-        Some('=') | Some(':') | None => rest.trim_start_matches(WHITESPACE),
-        Some(_) => {
-            let after_whitespace = rest.trim_start_matches(WHITESPACE);
-            after_whitespace
-                .strip_prefix('=')
-                .or_else(|| after_whitespace.strip_prefix(':'))
-                .map_or(after_whitespace, |after| {
-                    after.trim_start_matches(WHITESPACE)
-                })
-        }
-    };
-    Some((key.to_string(), value.to_string()))
-}
-
-fn unescape_property(value: &str) -> String {
-    let mut unescaped = String::with_capacity(value.len());
-    let mut chars = value.chars();
-    while let Some(ch) = chars.next() {
-        if ch != '\\' {
-            unescaped.push(ch);
-            continue;
-        }
-        match chars.next() {
-            None => {}
-            Some('t') => unescaped.push('\t'),
-            Some('n') => unescaped.push('\n'),
-            Some('r') => unescaped.push('\r'),
-            Some('f') => unescaped.push('\u{000C}'),
-            Some('u') => {
-                let hex: String = chars.by_ref().take(4).collect();
-                let decoded = (hex.len() == 4)
-                    .then(|| u32::from_str_radix(&hex, 16).ok().and_then(char::from_u32))
-                    .flatten();
-                if let Some(decoded) = decoded {
-                    unescaped.push(decoded);
-                } else {
-                    unescaped.push('u');
-                    unescaped.push_str(&hex);
-                }
-            }
-            Some(other) => unescaped.push(other),
-        }
-    }
-    unescaped
+    crate::services::properties::parse_property_map(text)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::services::{path_key, TempDir};
+    use std::fs;
     use std::io::Write;
     use zip::write::SimpleFileOptions;
     use zip::ZipWriter;

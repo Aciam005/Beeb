@@ -1,13 +1,11 @@
 use crate::models::{AppSettings, BeebError, ServerEntry};
 use crate::services::{
     canonical_display_path, is_same_or_descendant, normalize_display_path, path_key,
+    read_json_or_default, write_json_atomic,
 };
 use chrono::{DateTime, Utc};
-use serde::de::DeserializeOwned;
-use serde::Serialize;
 use std::collections::HashMap;
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use uuid::Uuid;
@@ -71,7 +69,7 @@ impl Registry {
 
         let mut next_servers = data.servers.clone();
         next_servers.push(entry.clone());
-        write_json_atomic(&self.config_dir, SERVERS_FILE, &next_servers)?;
+        write_json_atomic(&self.config_dir.join(SERVERS_FILE), &next_servers)?;
         data.servers = next_servers;
         Ok(entry)
     }
@@ -99,7 +97,7 @@ impl Registry {
 
         let mut next_servers = data.servers.clone();
         next_servers[index] = entry.clone();
-        write_json_atomic(&self.config_dir, SERVERS_FILE, &next_servers)?;
+        write_json_atomic(&self.config_dir.join(SERVERS_FILE), &next_servers)?;
         data.servers = next_servers;
         Ok(entry)
     }
@@ -126,7 +124,7 @@ impl Registry {
             };
             next_servers.push(server);
         }
-        write_json_atomic(&self.config_dir, SERVERS_FILE, &next_servers)?;
+        write_json_atomic(&self.config_dir.join(SERVERS_FILE), &next_servers)?;
         data.servers = next_servers.clone();
         Ok(next_servers)
     }
@@ -150,7 +148,7 @@ impl Registry {
         };
         let mut next_servers = data.servers.clone();
         update(&mut next_servers[index]);
-        write_json_atomic(&self.config_dir, SERVERS_FILE, &next_servers)?;
+        write_json_atomic(&self.config_dir.join(SERVERS_FILE), &next_servers)?;
         data.servers = next_servers;
         Ok(())
     }
@@ -161,7 +159,7 @@ impl Registry {
 
     pub fn save_settings(&self, settings: AppSettings) -> Result<AppSettings, BeebError> {
         let mut data = self.write_data();
-        write_json_atomic(&self.config_dir, SETTINGS_FILE, &settings)?;
+        write_json_atomic(&self.config_dir.join(SETTINGS_FILE), &settings)?;
         data.settings = settings.clone();
         Ok(settings)
     }
@@ -192,7 +190,7 @@ impl Registry {
         };
         let mut next_servers = data.servers.clone();
         next_servers.remove(index);
-        write_json_atomic(&self.config_dir, SERVERS_FILE, &next_servers)?;
+        write_json_atomic(&self.config_dir.join(SERVERS_FILE), &next_servers)?;
         data.servers = next_servers;
         drop(data);
 
@@ -311,50 +309,6 @@ fn invalid_input(message: impl Into<String>) -> BeebError {
     BeebError::InvalidInput {
         message: message.into(),
     }
-}
-
-fn read_json_or_default<T>(path: &Path) -> Result<T, BeebError>
-where
-    T: DeserializeOwned + Default,
-{
-    match fs::read(path) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|error| BeebError::Json {
-            message: format!("{}: {error}", path.display()),
-        }),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(T::default()),
-        Err(error) => Err(BeebError::Io {
-            message: format!("Failed to read {}: {error}", path.display()),
-        }),
-    }
-}
-
-fn write_json_atomic<T: Serialize>(
-    config_dir: &Path,
-    file_name: &str,
-    value: &T,
-) -> Result<(), BeebError> {
-    fs::create_dir_all(config_dir).map_err(|error| BeebError::Io {
-        message: format!("Failed to create {}: {error}", config_dir.display()),
-    })?;
-    let mut bytes = serde_json::to_vec_pretty(value)?;
-    bytes.push(b'\n');
-
-    let target = config_dir.join(file_name);
-    let temp_path = config_dir.join(format!(".{file_name}.{}.tmp", Uuid::new_v4()));
-    let write_result = (|| -> std::io::Result<()> {
-        let mut file = fs::File::create(&temp_path)?;
-        file.write_all(&bytes)?;
-        file.sync_all()?;
-        drop(file);
-        fs::rename(&temp_path, &target)
-    })();
-    if let Err(error) = write_result {
-        let _ = fs::remove_file(&temp_path);
-        return Err(BeebError::Io {
-            message: format!("Failed to write {}: {error}", target.display()),
-        });
-    }
-    Ok(())
 }
 
 #[cfg(test)]
