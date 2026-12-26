@@ -7,6 +7,8 @@
     "core:default",
     "dialog:default",
     "opener:default",
-    "clipboard-manager:default"
+    "opener:allow-open-path",
+    "clipboard-manager:default",
+    "clipboard-manager:allow-write-text"
   ]
 }
