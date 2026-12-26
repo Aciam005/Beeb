@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./src/assets/mascot.png" alt="Beeb mascot" width="96" />
+  <img src="./src/assets/mascot.png" alt="Beeb mascot" width="128" />
 
   # Beeb
 
