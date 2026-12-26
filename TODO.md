@@ -273,7 +273,7 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 - [ ] Test Remove Server default (unlink only) → verify server folder stays intact on disk
 
 ### Documentation
-- [ ] Update `README.md` with open-source dev/build instructions, feature summary, and screenshots
+- [x] Update `README.md` with open-source dev/build instructions, feature summary, and screenshots
 
 ---
 

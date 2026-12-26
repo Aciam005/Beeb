@@ -7,7 +7,11 @@ Instructions for AI coding agents working on **Beeb**.
 **Beeb** is an open-source, cross-platform universal desktop Minecraft server manager. It acts as a single local pit stop to register, launch, configure, mod, back up, and monitor existing Minecraft servers without digging through folders.
 
 - **Stack:** Tauri v2 (Rust backend) + React 19 + TypeScript + Vite + Tailwind CSS v4 + Zustand.
+<<<<<<< Updated upstream
 - **Current status:** Chapters 1–4 are complete — frontend/Tauri scaffolds, Apiary design tokens, shared Rust models, Java discovery, universal server detector, registry, process manager, live console, telemetry/SLP/RCON, system tray lifecycle, properties, players, mods/plugins, world backups/restore, auto-backup scheduler, and typed Tauri commands exist. UI screens arrive in Chapter 5.
+=======
+- **Current status:** Chapters 1–6 are complete — frontend/Tauri scaffolds, Apiary design tokens, full Rust backend, React/Zustand frontend across all seven Stitch views, automated backend tests/checks, manual desktop verification, and `README.md` documentation with screenshots are done.
+>>>>>>> Stashed changes
 - **`TODO.md`** — Canonical chaptered implementation plan and task tracker. Check off items (`- [x]`) as you complete and verify them.
 - **`DESIGN.md`** — **Apiary** design system tokens (light/dark colors, typography, spacing, radii, motion).
 - **Stitch UI references** — Live in `docs/stitch/`: `server_console_live_status/`, `creative_redstone_offline/`, `new_server_setup/`, `server_players_permissions/`, `server_mods_plugins/`, `server_backup_restore/`, `server_configuration_settings/`, plus raw image exports `mascot_729b8e9d_ad1526.png/` and `background_83df39c2_64da2a.png/`.
@@ -69,7 +73,11 @@ Current (Chapters 1–4):
 - `tauri.conf.json` — Window `main` titled **Beeb** (`1280x840`, min `960x640`), identifier `com.beeb.manager`, dev URL `http://localhost:1420`, existing icons.
 - `capabilities/default.json` — Window `main`; permissions `core:default`, `dialog:default`, `opener:default`, `clipboard-manager:default`. Add narrow `core:window:allow-*` permissions only when a frontend call actually needs them, and register the plugin in `lib.rs`. `src-tauri/gen/schemas/` is generated and gitignored.
 
+<<<<<<< Updated upstream
 Chapter 4 is complete; frontend wiring and screens are planned in Chapter 5 (`TODO.md`).
+=======
+Chapters 1–6 are complete: frontend and backend implementation, static checks, backend unit tests, manual desktop verification, and `README.md` documentation with screenshots are done.
+>>>>>>> Stashed changes
 
 ### App Config Persistence
 Persistence lives in `services/registry.rs`; it receives the config directory through `Registry::load` (wired to Tauri's `app_config_dir()` in `lib.rs`) and uses **atomic writes** (`write temp file + sync_all + rename`):
