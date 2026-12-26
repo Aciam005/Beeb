@@ -2,38 +2,31 @@ import { EmptyState } from "./EmptyState";
 import { InspectorRail } from "./InspectorRail";
 import { ServerHeader } from "./ServerHeader";
 import { Sidebar } from "./Sidebar";
-import { useBeebStore, type ActiveView } from "../store/useBeebStore";
+import { useBeebStore, type ServerView } from "../store/useBeebStore";
+import type { ServerEntry } from "../types/beeb";
+import { ConsoleView } from "../views/ConsoleView";
+import { NewServerView } from "../views/NewServerView";
+import { PlayersView } from "../views/PlayersView";
+import { ModsView } from "../views/ModsView";
+import { BackupsView } from "../views/BackupsView";
+import { SettingsView } from "../views/SettingsView";
 
 const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
-const VIEW_LABELS: Record<ActiveView, string> = {
-  console: "Console",
-  players: "Players",
-  mods: "Mods & Plugins",
-  backups: "Backups",
-  settings: "Server Settings",
-  "new-server": "New Server",
-};
-
-function ViewPlaceholder({ view }: { view: ActiveView }) {
-  return (
-    <section className="flex flex-1 items-center justify-center rounded-md border border-dashed border-outline-variant bg-surface-container-lowest p-section">
-      <div className="flex max-w-sm flex-col items-center gap-gutter-sm text-center">
-        <span
-          className="material-symbols-outlined text-headline-lg text-on-surface-variant"
-          aria-hidden="true"
-        >
-          construction
-        </span>
-        <h2 className="font-display text-title-lg text-on-surface">{VIEW_LABELS[view]}</h2>
-        <p className="font-body text-body-md text-on-surface-variant">
-          This view is wired up next. The shared shell, header, and Live Status rail are already
-          live.
-        </p>
-      </div>
-    </section>
-  );
+function ServerViewContent({ view, server }: { view: ServerView; server: ServerEntry }) {
+  switch (view) {
+    case "console":
+      return <ConsoleView server={server} />;
+    case "players":
+      return <PlayersView server={server} />;
+    case "mods":
+      return <ModsView server={server} />;
+    case "backups":
+      return <BackupsView server={server} />;
+    case "settings":
+      return <SettingsView server={server} />;
+  }
 }
 
 export function AppShell() {
@@ -53,9 +46,13 @@ export function AppShell() {
     );
   }
 
+  if (activeView === "new-server") {
+    return <NewServerView />;
+  }
+
   const activeServer = servers.find((server) => server.id === activeServerId) ?? null;
-  const showServerChrome = activeServer !== null && activeView !== "new-server";
-  const showEmpty = activeView !== "new-server" && servers.length === 0;
+  const showServerChrome = activeServer !== null;
+  const showEmpty = servers.length === 0;
   const gridCols = showServerChrome
     ? inspectorCollapsed
       ? "grid-cols-[260px_minmax(0,1fr)_48px]"
@@ -65,7 +62,11 @@ export function AppShell() {
   return (
     <div className={`grid h-screen overflow-hidden bg-surface text-on-surface ${gridCols}`}>
       <Sidebar />
-      <main className="flex min-h-0 min-w-0 flex-col gap-gutter-lg overflow-y-auto p-page-margin">
+      <main
+        className={`flex min-h-0 min-w-0 flex-col gap-gutter-lg p-page-margin ${
+          activeView === "console" && showServerChrome ? "overflow-hidden" : "overflow-y-auto"
+        }`}
+      >
         {initError && (
           <div
             role="alert"
@@ -88,12 +89,18 @@ export function AppShell() {
         {showServerChrome && activeServer ? (
           <>
             <ServerHeader key={activeServer.id} server={activeServer} />
-            <ViewPlaceholder view={activeView} />
+            <ServerViewContent
+              key={`${activeServer.id}:${activeView}`}
+              view={activeView as ServerView}
+              server={activeServer}
+            />
           </>
         ) : showEmpty ? (
           <EmptyState />
         ) : (
-          <ViewPlaceholder view={activeView} />
+          <div className="flex flex-1 items-center justify-center font-body text-body-md text-on-surface-variant">
+            Select or add a server to continue.
+          </div>
         )}
       </main>
       {showServerChrome && activeServer && (

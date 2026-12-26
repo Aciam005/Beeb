@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { chooseAutoJava, loadJavaInstallations } from "../lib/java";
 import * as api from "../lib/tauri";
 import {
   formatUptime,
@@ -8,7 +9,7 @@ import {
   statusLabel,
 } from "../lib/format";
 import { useBeebStore } from "../store/useBeebStore";
-import type { JavaInstallation, ServerEntry } from "../types/beeb";
+import type { ServerEntry } from "../types/beeb";
 import { EulaModal } from "./Modals";
 
 const FOCUS_RING =
@@ -18,38 +19,6 @@ const BASE_BUTTON = `inline-flex items-center justify-center gap-gutter-sm round
 const PRIMARY_BUTTON = `${BASE_BUTTON} border-b-2 border-primary-container bg-primary text-on-primary hover:bg-primary-container`;
 const SECONDARY_BUTTON = `${BASE_BUTTON} border border-outline-variant border-b-2 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low`;
 const DESTRUCTIVE_BUTTON = `${BASE_BUTTON} border border-error/30 bg-error-container text-on-error-container hover:bg-error hover:text-on-error`;
-
-let javaCache: Promise<JavaInstallation[]> | null = null;
-
-function loadJavaInstallations(): Promise<JavaInstallation[]> {
-  javaCache ??= api.discoverJava().catch(() => {
-    javaCache = null;
-    return [];
-  });
-  return javaCache;
-}
-
-function recommendedJavaMajor(mcVersion: string | null): number | null {
-  if (!mcVersion) {
-    return null;
-  }
-  const match = /^1\.(\d+)(?:\.(\d+))?/.exec(mcVersion.trim());
-  if (!match) {
-    return null;
-  }
-  const minor = Number(match[1]);
-  const patch = Number(match[2] ?? 0);
-  if (minor > 20 || (minor === 20 && patch >= 5)) {
-    return 21;
-  }
-  if (minor >= 18) {
-    return 17;
-  }
-  if (minor === 17) {
-    return 16;
-  }
-  return 8;
-}
 
 type PowerAction = "start" | "restart" | "stop" | "kill";
 
@@ -77,12 +46,10 @@ export function ServerHeader({ server }: { server: ServerEntry }) {
         if (installations.length === 0) {
           return;
         }
-        const recommended = recommendedJavaMajor(server.mc_version);
-        const match =
-          recommended !== null
-            ? installations.find((installation) => installation.major === recommended)
-            : undefined;
-        const chosen = match ?? installations[0];
+        const chosen = chooseAutoJava(installations, server.mc_version);
+        if (!chosen) {
+          return;
+        }
         if (!cancelled) {
           setJavaLabel(`Java ${chosen.version}`);
         }

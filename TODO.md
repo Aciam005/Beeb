@@ -204,7 +204,9 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 ### Types, IPC Client & Store
 - [x] Create `src/types/beeb.ts` mirroring Rust models
 - [x] Create `src/lib/tauri.ts` with typed wrappers for all `invoke()` commands and `listen()` event subscriptions (`server:console`, `server:status`, `server:telemetry`, `backup:progress`)
+- [x] Extract shared Java discovery cache, auto-selection (mirroring backend fallback), and MC/Java mismatch warning into `src/lib/java.ts`
 - [x] Create `src/store/useBeebStore.ts` (Zustand): servers list, active server ID + active view, runtime status/telemetry map, bounded console ring buffer per server, theme (`light | dark | system`), inspector collapsed state
+- [x] Extend store with local server add/replace, race-safe console hydration, console-buffer reset on a new start, and transient per-server mods-restart flags
 
 ### Shared Shell & Components (`src/components/`)
 - [x] `AppShell.tsx` — 3-column layout matching Stitch (`260px` sidebar | fluid center workspace | `300px`/`48px` collapsible right Live Status rail)
@@ -216,31 +218,32 @@ An open-source, cross-platform universal Minecraft server manager built with **T
   - [x] `EulaModal` (accept Minecraft EULA and immediately start)
   - [x] `RemoveServerModal` (safe unlink by default + unchecked disk-delete checkbox requiring typing the server name)
   - [x] `RestoreBackupModal` (confirms stop → safety copy → restore → restart flow)
+- [x] `ui.tsx` — shared button/input/tab styles, accessible `ConfirmDialog`, and auto-dismissing `Toast`
 
 ### All 7 Stitch Views (`src/views/`)
-- [ ] `ConsoleView.tsx` (ports `server_console_live_status` & `creative_redstone_offline`):
-  - [ ] Color-coded timestamps and `[INFO]` / `[WARN]` / `[ERROR]` / `[CMD]` tags
-  - [ ] Auto-scroll with manual scroll-lock detection + `Clear` button
-  - [ ] Tail of `latest.log` when stopped
-  - [ ] Command input with Up/Down command history arrows; disabled prompt when stopped
-- [ ] `NewServerView.tsx` (ports `new_server_setup`):
-  - [ ] Server Name input + Path to `.jar` / `win_args.txt` / `unix_args.txt` / `run.bat` / `run.sh` + native `Browse` dialog
-  - [ ] Right inspector live preview card showing validation badge, detected loader/MC version, detected port, and Java mismatch warning
-- [ ] `PlayersView.tsx` (ports `server_players_permissions`):
-  - [ ] Filter tabs (`Online`, `Whitelist`, `Operators`, `Banned`), live search, collapsible inline `+ Add Player` bar
-  - [ ] Hexagonal initials avatars, online dot, session duration / role badge, `OP`/`De-OP`, `Kick`, `Ban`, `Pardon`, whitelist remove actions
-- [ ] `ModsView.tsx` (ports `server_mods_plugins`):
-  - [ ] Folder path + hybrid switcher (when both `mods/` and `plugins/` exist), `Open Folder`, `Install .jar` multi-file picker, native Tauri file drag-and-drop overlay
-  - [ ] Filter tabs (`All`, `Enabled`, `Disabled`), search, parsed name/version/size/status, `Enable`/`Disable` toggle, delete, `"Restart server to apply changes"` banner when modified while online
-- [ ] `BackupsView.tsx` (ports `server_backup_restore`):
-  - [ ] Summary strip: editable **Auto-Backup** card (toggle Active, interval hours, retention count), **Storage Used** card, **Latest Snapshot** card
-  - [ ] Archive list with `Auto`/`Manual` badge, size, `Restore`, and delete actions + restore safety note + live progress state
-- [ ] `SettingsView.tsx` (ports `server_configuration_settings`):
-  - [ ] Action bar: `<> Advanced` raw `server.properties` toggle, `Reset`, `Save Changes` (dirty-state indicator + toast feedback)
-  - [ ] **General & World** (MOTD, Port, Max Players, Gamemode, Difficulty, View Distance, World Seed)
-  - [ ] **Gameplay & Security** (Whitelist, Online Mode, PvP, Command Blocks, optional RCON telemetry toggle)
-  - [ ] **JVM & Memory Allocation** (auto-detected Java runtime selector + custom Browse + version mismatch warning, Max RAM GB, GC preset, Startup Flags)
-  - [ ] **Danger Zone** (Remove Server from Beeb → opens safe `RemoveServerModal`)
+- [x] `ConsoleView.tsx` (ports `server_console_live_status` & `creative_redstone_offline`):
+  - [x] Color-coded timestamps and `[INFO]` / `[WARN]` / `[ERROR]` / `[CMD]` tags
+  - [x] Auto-scroll with manual scroll-lock detection + `Clear` button
+  - [x] Tail of `latest.log` when stopped
+  - [x] Command input with Up/Down command history arrows; disabled prompt when stopped
+- [x] `NewServerView.tsx` (ports `new_server_setup`):
+  - [x] Server Name input + Path to `.jar` / `win_args.txt` / `unix_args.txt` / `run.bat` / `run.sh` + native `Browse` dialog
+  - [x] Right inspector live preview card showing validation badge, detected loader/MC version, detected port, and Java mismatch warning
+- [x] `PlayersView.tsx` (ports `server_players_permissions`):
+  - [x] Filter tabs (`Online`, `Whitelist`, `Operators`, `Banned`), live search, collapsible inline `+ Add Player` bar
+  - [x] Hexagonal initials avatars, online dot, session duration / role badge, `OP`/`De-OP`, `Kick`, `Ban`, `Pardon`, whitelist remove actions
+- [x] `ModsView.tsx` (ports `server_mods_plugins`):
+  - [x] Folder path + hybrid switcher (when both `mods/` and `plugins/` exist), `Open Folder`, `Install .jar` multi-file picker, native Tauri file drag-and-drop overlay
+  - [x] Filter tabs (`All`, `Enabled`, `Disabled`), search, parsed name/version/size/status, `Enable`/`Disable` toggle, delete, `"Restart server to apply changes"` banner when modified while online
+- [x] `BackupsView.tsx` (ports `server_backup_restore`):
+  - [x] Summary strip: editable **Auto-Backup** card (toggle Active, interval hours, retention count), **Storage Used** card, **Latest Snapshot** card
+  - [x] Archive list with `Auto`/`Manual` badge, size, `Restore`, and delete actions + restore safety note + live progress state
+- [x] `SettingsView.tsx` (ports `server_configuration_settings`):
+  - [x] Action bar: `<> Advanced` raw `server.properties` toggle, `Reset`, `Save Changes` (dirty-state indicator + toast feedback)
+  - [x] **General & World** (MOTD, Port, Max Players, Gamemode, Difficulty, View Distance, World Seed)
+  - [x] **Gameplay & Security** (Whitelist, Online Mode, PvP, Command Blocks, optional RCON telemetry toggle)
+  - [x] **JVM & Memory Allocation** (auto-detected Java runtime selector + custom Browse + version mismatch warning, Max RAM GB, GC preset, Startup Flags)
+  - [x] **Danger Zone** (Remove Server from Beeb → opens safe `RemoveServerModal`)
 
 ---
 
@@ -257,8 +260,8 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 ### Static Checks & Build
 - [ ] `cd src-tauri && cargo check`
 - [ ] `cd src-tauri && cargo clippy -- -D warnings`
-- [ ] `bun run typecheck` (`tsc --noEmit`)
-- [ ] `bun run build` (`vite build`) — verify offline fonts & icons bundle cleanly
+- [x] `bun run typecheck` (`tsc --noEmit`)
+- [x] `bun run build` (`vite build`) — verify offline fonts & icons bundle cleanly
 
 ### Manual Desktop Verification (`bun run tauri dev`)
 - [ ] Empty state renders with honeycomb-box bee illustration (`hero-hive.png`)
@@ -271,6 +274,15 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 - [ ] Create manual world snapshot → verify `.tar.gz` holds only world folders → test Restore (safety copy + clean restart)
 - [ ] Close window while server is running → minimizes to system tray → test `"Graceful Stop All & Quit"`
 - [ ] Test Remove Server default (unlink only) → verify server folder stays intact on disk
+
+### View-Specific Manual Checks (`bun run tauri dev`)
+- [ ] Console: verify colored timestamps/tags, scroll-lock + `Jump to latest`, `Clear` (does not delete logs), `latest.log` when stopped, missing-log empty state, Up/Down history + draft restore, and disabled prompt while offline
+- [ ] New Server: verify manual path debounce/stale handling, Browse filters/cancel, autofilled vs user-edited name, Java mismatch warning, Add → Console selection, duplicate-root error, and Cancel when no servers exist
+- [ ] Players: verify tab counts/search, offline whitelist add for known vs unknown UUID, online OP/De-OP/Kick/Ban, Pardon, whitelist remove confirmation, ticking session durations, SLP-only `--`, and disabled actions during starting/stopping
+- [ ] Mods/Plugins: verify both folder switcher, empty/new folder install, multi-file picker, native drag/drop overlay + non-JAR rejection, toggle/delete confirmation, filters/search, Open Folder, and persistent restart banner clearing after restart/stop
+- [ ] Backups: verify policy edit validation/save, storage/latest updates, snapshot create while online/offline, auto-backup progress refresh, restore modal + pre-restore safety copy, delete confirmation, and operation blocking
+- [ ] Settings: verify invalid values block Save, Reset, dirty indicator/toast, Auto vs override vs custom Java (invalid executable), mismatch/ZGC validation, one-flag-per-line persistence, raw mode switch confirmation, raw save reloading Simple, RCON toggle hint, and Danger Zone removal
+- [ ] Cross-view: verify Light/Dark/System colors on cards, warnings and dialogs; 960×640 layout overflow; per-server state isolation; modal Escape/backdrop/cancel; and unchanged header/Inspector/tray behavior
 
 ### Documentation
 - [ ] Update `README.md` with open-source dev/build instructions, feature summary, and screenshots

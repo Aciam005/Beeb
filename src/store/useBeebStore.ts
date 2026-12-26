@@ -23,6 +23,7 @@ interface BeebState {
   statuses: Record<string, ServerStatus>;
   telemetry: Record<string, TelemetrySnapshot>;
   consoleLines: Record<string, ConsoleLine[]>;
+  modsDirty: Record<string, boolean>;
   theme: Theme;
   inspectorCollapsed: boolean;
   minimizeToTray: boolean;
@@ -37,7 +38,11 @@ interface BeebState {
   setTelemetry: (snapshot: TelemetrySnapshot) => void;
   appendConsole: (serverId: string, lines: ConsoleLine[]) => void;
   setConsoleLines: (serverId: string, lines: ConsoleLine[]) => void;
+  hydrateConsoleIfEmpty: (serverId: string, lines: ConsoleLine[]) => void;
   clearConsole: (serverId: string) => void;
+  markModsChanged: (serverId: string) => void;
+  addServerLocal: (server: ServerEntry) => void;
+  replaceServerLocal: (server: ServerEntry) => void;
   removeServerLocal: (serverId: string) => void;
   setTheme: (theme: Theme) => Promise<void>;
   toggleInspector: () => Promise<void>;
@@ -95,6 +100,7 @@ export const useBeebStore = create<BeebState>((set, get) => ({
   statuses: {},
   telemetry: {},
   consoleLines: {},
+  modsDirty: {},
   theme: "system",
   inspectorCollapsed: false,
   minimizeToTray: true,
@@ -213,9 +219,19 @@ export const useBeebStore = create<BeebState>((set, get) => ({
   },
 
   setServerStatus: (serverId, status) => {
-    set((state) => ({
-      statuses: { ...state.statuses, [serverId]: status },
-    }));
+    set((state) => {
+      const wasStarting = state.statuses[serverId] === "starting";
+      const clearModsDirty =
+        status === "starting" || status === "stopped" || status === "crashed";
+      return {
+        statuses: { ...state.statuses, [serverId]: status },
+        consoleLines:
+          status === "starting" && !wasStarting
+            ? omitKey(state.consoleLines, serverId)
+            : state.consoleLines,
+        modsDirty: clearModsDirty ? omitKey(state.modsDirty, serverId) : state.modsDirty,
+      };
+    });
   },
 
   setTelemetry: (snapshot) => {
@@ -248,9 +264,44 @@ export const useBeebStore = create<BeebState>((set, get) => ({
     }));
   },
 
+  hydrateConsoleIfEmpty: (serverId, lines) => {
+    set((state) => {
+      if ((state.consoleLines[serverId]?.length ?? 0) > 0) {
+        return {};
+      }
+      return {
+        consoleLines: {
+          ...state.consoleLines,
+          [serverId]: boundLines(lines),
+        },
+      };
+    });
+  },
+
   clearConsole: (serverId) => {
     set((state) => ({
       consoleLines: { ...state.consoleLines, [serverId]: [] },
+    }));
+  },
+
+  markModsChanged: (serverId) => {
+    set((state) => ({
+      modsDirty: { ...state.modsDirty, [serverId]: true },
+    }));
+  },
+
+  addServerLocal: (server) => {
+    set((state) => ({
+      servers: [...state.servers, server],
+      activeServerId: server.id,
+      activeView: "console",
+      statuses: { ...state.statuses, [server.id]: state.statuses[server.id] ?? "stopped" },
+    }));
+  },
+
+  replaceServerLocal: (server) => {
+    set((state) => ({
+      servers: state.servers.map((entry) => (entry.id === server.id ? server : entry)),
     }));
   },
 
@@ -275,6 +326,7 @@ export const useBeebStore = create<BeebState>((set, get) => ({
         statuses: omitKey(state.statuses, serverId),
         telemetry: omitKey(state.telemetry, serverId),
         consoleLines: omitKey(state.consoleLines, serverId),
+        modsDirty: omitKey(state.modsDirty, serverId),
       };
     });
   },
