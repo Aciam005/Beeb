@@ -11,7 +11,6 @@ Instructions for AI coding agents working on **Beeb**.
 - **Current status:** Chapters 1–4 are complete — frontend/Tauri scaffolds, Apiary design tokens, shared Rust models, Java discovery, universal server detector, registry, process manager, live console, telemetry/SLP/RCON, system tray lifecycle, properties, players, mods/plugins, world backups/restore, auto-backup scheduler, and typed Tauri commands exist. UI screens arrive in Chapter 5.
 =======
 - **Current status:** Chapters 1–6 are complete — frontend/Tauri scaffolds, Apiary design tokens, full Rust backend, React/Zustand frontend across all seven Stitch views, automated backend tests/checks, manual desktop verification, and `README.md` documentation with screenshots are done.
->>>>>>> Stashed changes
 - **`TODO.md`** — Canonical chaptered implementation plan and task tracker. Check off items (`- [x]`) as you complete and verify them.
 - **`DESIGN.md`** — **Apiary** design system tokens (light/dark colors, typography, spacing, radii, motion).
 - **Stitch UI references** — Live in `docs/stitch/`: `server_console_live_status/`, `creative_redstone_offline/`, `new_server_setup/`, `server_players_permissions/`, `server_mods_plugins/`, `server_backup_restore/`, `server_configuration_settings/`, plus raw image exports `mascot_729b8e9d_ad1526.png/` and `background_83df39c2_64da2a.png/`.
