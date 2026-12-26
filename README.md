@@ -73,6 +73,10 @@ Build the production desktop bundle:
 bun run tauri build
 ```
 
+## Roadmap
+
+Planned v2+ features live in [`ROADMAP.md`](./ROADMAP.md).
+
 ## Contributing
 
 Issues and pull requests are welcome! Keep changes scoped to the issue or feature, and consult [`AGENTS.md`](./AGENTS.md) and [`DESIGN.md`](./DESIGN.md) for architecture, safety invariants, and Apiary design conventions.

@@ -181,7 +181,7 @@ typography:
 ## Layout & Spacing
 
 Desktop-first three-column application shell built on a 4px/8px grid:
-- **Left Server Folder Sidebar (240px–260px fixed):** Houses the Apiary brand mark, a "+ New Server" action, and collapsible folder trees where each Minecraft server is its own separate folder (expanding to show Console, Players, Mods/Plugins, Backups, and `server.properties`).
+- **Left Server Folder Sidebar (240px–260px fixed):** Houses the Beeb brand mark, a "+ New Server" action, and collapsible folder trees where each Minecraft server is its own separate folder (expanding to show Console, Players, Mods/Plugins, Backups, and Server Settings).
 - **Center Workspace (Fluid):** Focused header with server title, version/loader badge, and primary power controls, followed by the live console stream and command input bar.
 - **Right Inspector Rail (300px fixed when expanded, 48px slim rail when collapsed):** Collapsible across every screen via the toggle button in the Live Status header, allowing the center workspace to expand while keeping a compact status indicator and one-click re-open trigger. Displays live server telemetry (TPS, RAM allocation, CPU load, uptime), local connection address (`127.0.0.1:25565`), and quick maintenance actions.
 
@@ -243,12 +243,9 @@ motion:
 
 ## Components
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+Shared UI implementations and tokens live in `src/`:
 
-- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
-- **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
-- **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`
+- **Tokens & theme** → `src/styles/apiary.css` (Apiary light/dark CSS custom properties, typography roles, radii, spacing, motion, and Tailwind `@theme` mappings)
+- **Shared primitives** → `src/components/ui.tsx` (button, input, and tab styles, `ConfirmDialog`, and `Toast`)
+- **Hexagonal motifs** → `src/components/Hexagon.tsx` (inline SVG emblem and server status indicators)
+- **Modals** → `src/components/Modals.tsx` (`EulaModal`, `RemoveServerModal`, `RestoreBackupModal`)
