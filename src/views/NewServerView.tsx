@@ -242,7 +242,7 @@ export function NewServerView() {
                   className="pointer-events-none absolute left-gutter-md top-1/2 -translate-y-1/2 material-symbols-outlined text-body-lg text-on-surface-variant"
                   aria-hidden="true"
                 >
-                  deploy
+                  deployed_code
                 </span>
                 <input
                   id="launch-file-path"
