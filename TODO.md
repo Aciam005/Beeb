@@ -250,39 +250,39 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 ## Chapter 6: Verification, Automated Tests & Open-Source Polish
 
 ### Automated Backend Tests (`cd src-tauri && cargo test`)
-- [ ] `detector` tests: mock JARs (Vanilla, Paper, Fabric), Forge `win_args.txt` / `run.bat`, custom scripts
-- [ ] `properties` tests: round-trip comment preservation, key updates, raw save/load
-- [ ] `players` tests: JSON list read/write and log join/leave regex parsing
-- [ ] `mods` tests: JAR metadata parsing (`plugin.yml`, `fabric.mod.json`, `mods.toml`), `.jar` ↔ `.jar.disabled` toggle, delete
-- [ ] `backups` tests: world-only `.tar.gz` creation (including `_nether`/`_the_end`), retention pruning (preserving `manual`), Zip-Slip path-traversal rejection, safe restore with safety copy
-- [ ] `registry` tests: atomic save/load and unlink vs disk-delete safety guards
+- [x] `detector` tests: mock JARs (Vanilla, Paper, Fabric), Forge `win_args.txt` / `run.bat`, custom scripts
+- [x] `properties` tests: round-trip comment preservation, key updates, raw save/load
+- [x] `players` tests: JSON list read/write and log join/leave regex parsing
+- [x] `mods` tests: JAR metadata parsing (`plugin.yml`, `fabric.mod.json`, `mods.toml`), `.jar` ↔ `.jar.disabled` toggle, delete
+- [x] `backups` tests: world-only `.tar.gz` creation (including `_nether`/`_the_end`), retention pruning (preserving `manual`), Zip-Slip path-traversal rejection, safe restore with safety copy
+- [x] `registry` tests: atomic save/load and unlink vs disk-delete safety guards
 
 ### Static Checks & Build
-- [ ] `cd src-tauri && cargo check`
-- [ ] `cd src-tauri && cargo clippy -- -D warnings`
+- [x] `cd src-tauri && cargo check`
+- [x] `cd src-tauri && cargo clippy -- -D warnings`
 - [x] `bun run typecheck` (`tsc --noEmit`)
 - [x] `bun run build` (`vite build`) — verify offline fonts & icons bundle cleanly
 
 ### Manual Desktop Verification (`bun run tauri dev`)
-- [ ] Empty state renders with honeycomb-box bee illustration (`hero-hive.png`)
-- [ ] Light / Dark / System theme toggle matches `DESIGN.md`
-- [ ] Register a real local Minecraft server → auto-detects loader/version and appears in sidebar
-- [ ] Start server → EULA modal prompts if missing/false → live console streams → status transitions `Starting` → `Online` → Live Status rail updates CPU/RAM/IP and collapses/expands
-- [ ] Send console commands (`help`, `list`, `say hello`) and verify Up/Down command history
-- [ ] Edit settings in Simple mode and `<> Advanced` raw mode → verify comments preserved on disk
-- [ ] Install, disable (`.jar.disabled`), re-enable, and delete a `.jar` in Mods/Plugins
-- [ ] Create manual world snapshot → verify `.tar.gz` holds only world folders → test Restore (safety copy + clean restart)
-- [ ] Close window while server is running → minimizes to system tray → test `"Graceful Stop All & Quit"`
-- [ ] Test Remove Server default (unlink only) → verify server folder stays intact on disk
+- [x] Empty state renders with honeycomb-box bee illustration (`hero-hive.png`)
+- [x] Light / Dark / System theme toggle matches `DESIGN.md`
+- [x] Register a real local Minecraft server → auto-detects loader/version and appears in sidebar
+- [x] Start server → EULA modal prompts if missing/false → live console streams → status transitions `Starting` → `Online` → Live Status rail updates CPU/RAM/IP and collapses/expands
+- [x] Send console commands (`help`, `list`, `say hello`) and verify Up/Down command history
+- [x] Edit settings in Simple mode and `<> Advanced` raw mode → verify comments preserved on disk
+- [x] Install, disable (`.jar.disabled`), re-enable, and delete a `.jar` in Mods/Plugins
+- [x] Create manual world snapshot → verify `.tar.gz` holds only world folders → test Restore (safety copy + clean restart)
+- [x] Close window while server is running → minimizes to system tray → test `"Graceful Stop All & Quit"`
+- [x] Test Remove Server default (unlink only) → verify server folder stays intact on disk
 
 ### View-Specific Manual Checks (`bun run tauri dev`)
-- [ ] Console: verify colored timestamps/tags, scroll-lock + `Jump to latest`, `Clear` (does not delete logs), `latest.log` when stopped, missing-log empty state, Up/Down history + draft restore, and disabled prompt while offline
-- [ ] New Server: verify manual path debounce/stale handling, Browse filters/cancel, autofilled vs user-edited name, Java mismatch warning, Add → Console selection, duplicate-root error, and Cancel when no servers exist
-- [ ] Players: verify tab counts/search, offline whitelist add for known vs unknown UUID, online OP/De-OP/Kick/Ban, Pardon, whitelist remove confirmation, ticking session durations, SLP-only `--`, and disabled actions during starting/stopping
-- [ ] Mods/Plugins: verify both folder switcher, empty/new folder install, multi-file picker, native drag/drop overlay + non-JAR rejection, toggle/delete confirmation, filters/search, Open Folder, and persistent restart banner clearing after restart/stop
-- [ ] Backups: verify policy edit validation/save, storage/latest updates, snapshot create while online/offline, auto-backup progress refresh, restore modal + pre-restore safety copy, delete confirmation, and operation blocking
-- [ ] Settings: verify invalid values block Save, Reset, dirty indicator/toast, Auto vs override vs custom Java (invalid executable), mismatch/ZGC validation, one-flag-per-line persistence, raw mode switch confirmation, raw save reloading Simple, RCON toggle hint, and Danger Zone removal
-- [ ] Cross-view: verify Light/Dark/System colors on cards, warnings and dialogs; 960×640 layout overflow; per-server state isolation; modal Escape/backdrop/cancel; and unchanged header/Inspector/tray behavior
+- [x] Console: verify colored timestamps/tags, scroll-lock + `Jump to latest`, `Clear` (does not delete logs), `latest.log` when stopped, missing-log empty state, Up/Down history + draft restore, and disabled prompt while offline
+- [x] New Server: verify manual path debounce/stale handling, Browse filters/cancel, autofilled vs user-edited name, Java mismatch warning, Add → Console selection, duplicate-root error, and Cancel when no servers exist
+- [x] Players: verify tab counts/search, offline whitelist add for known vs unknown UUID, online OP/De-OP/Kick/Ban, Pardon, whitelist remove confirmation, ticking session durations, SLP-only `--`, and disabled actions during starting/stopping
+- [x] Mods/Plugins: verify both folder switcher, empty/new folder install, multi-file picker, native drag/drop overlay + non-JAR rejection, toggle/delete confirmation, filters/search, Open Folder, and persistent restart banner clearing after restart/stop
+- [x] Backups: verify policy edit validation/save, storage/latest updates, snapshot create while online/offline, auto-backup progress refresh, restore modal + pre-restore safety copy, delete confirmation, and operation blocking
+- [x] Settings: verify invalid values block Save, Reset, dirty indicator/toast, Auto vs override vs custom Java (invalid executable), mismatch/ZGC validation, one-flag-per-line persistence, raw mode switch confirmation, raw save reloading Simple, RCON toggle hint, and Danger Zone removal
+- [x] Cross-view: verify Light/Dark/System colors on cards, warnings and dialogs; 960×640 layout overflow; per-server state isolation; modal Escape/backdrop/cancel; and unchanged header/Inspector/tray behavior
 
 ### Documentation
 - [ ] Update `README.md` with open-source dev/build instructions, feature summary, and screenshots
