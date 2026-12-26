@@ -202,20 +202,20 @@ An open-source, cross-platform universal Minecraft server manager built with **T
 ## Chapter 5: Frontend — Apiary Shell, State Store & All 7 Stitch Screens
 
 ### Types, IPC Client & Store
-- [ ] Create `src/types/beeb.ts` mirroring Rust models
-- [ ] Create `src/lib/tauri.ts` with typed wrappers for all `invoke()` commands and `listen()` event subscriptions (`server:console`, `server:status`, `server:telemetry`, `backup:progress`)
-- [ ] Create `src/store/useBeebStore.ts` (Zustand): servers list, active server ID + active view, runtime status/telemetry map, bounded console ring buffer per server, theme (`light | dark | system`), inspector collapsed state
+- [x] Create `src/types/beeb.ts` mirroring Rust models
+- [x] Create `src/lib/tauri.ts` with typed wrappers for all `invoke()` commands and `listen()` event subscriptions (`server:console`, `server:status`, `server:telemetry`, `backup:progress`)
+- [x] Create `src/store/useBeebStore.ts` (Zustand): servers list, active server ID + active view, runtime status/telemetry map, bounded console ring buffer per server, theme (`light | dark | system`), inspector collapsed state
 
 ### Shared Shell & Components (`src/components/`)
-- [ ] `AppShell.tsx` — 3-column layout matching Stitch (`260px` sidebar | fluid center workspace | `300px`/`48px` collapsible right Live Status rail)
-- [ ] `Sidebar.tsx` — Beeb mascot emblem, `"Beeb"` + `"Local Hive 0.1"`, `+ New Server` button, collapsible Server Folders accordion with hexagonal status indicators, nested links (`Console`, `Players`, `Mods`/`Plugins` hidden for Vanilla, `Backups`, `Server Settings`), footer theme toggle (`Light / Dark / System`)
-- [ ] `ServerHeader.tsx` — shared header across server views with hexagonal emblem, title, Status badge, Loader/Version badge, Uptime + Java + GC subtitle, power controls (`Start Server`, `Restart`, `Stop Server`, `Force Kill` when stuck stopping)
-- [ ] `InspectorRail.tsx` — collapsible Live Status rail (`TPS` with `--`/overload fallback, `CPU %` + core count, `Memory Usage` bar, `Online Players`, `Local Connection` with `Copy IP` + `Open Folder`, `World Backup` quick card with `Create Snapshot`)
-- [ ] `EmptyState.tsx` — welcome screen featuring `src/assets/hero-hive.png` and `"Add Your First Server"` CTA
-- [ ] `Modals.tsx`:
-  - [ ] `EulaModal` (accept Minecraft EULA and immediately start)
-  - [ ] `RemoveServerModal` (safe unlink by default + unchecked disk-delete checkbox requiring typing the server name)
-  - [ ] `RestoreBackupModal` (confirms stop → safety copy → restore → restart flow)
+- [x] `AppShell.tsx` — 3-column layout matching Stitch (`260px` sidebar | fluid center workspace | `300px`/`48px` collapsible right Live Status rail)
+- [x] `Sidebar.tsx` — Beeb mascot emblem, `"Beeb"` + `"Local Hive 0.1"`, `+ New Server` button, collapsible Server Folders accordion with hexagonal status indicators, nested links (`Console`, `Players`, `Mods`/`Plugins` hidden for Vanilla, `Backups`, `Server Settings`), footer theme toggle (`Light / Dark / System`)
+- [x] `ServerHeader.tsx` — shared header across server views with hexagonal emblem, title, Status badge, Loader/Version badge, Uptime + Java + GC subtitle, power controls (`Start Server`, `Restart`, `Stop Server`, `Force Kill` when stuck stopping)
+- [x] `InspectorRail.tsx` — collapsible Live Status rail (`TPS` with `--`/overload fallback, `CPU %` + core count, `Memory Usage` bar, `Online Players`, `Local Connection` with `Copy IP` + `Open Folder`, `World Backup` quick card with `Create Snapshot`)
+- [x] `EmptyState.tsx` — welcome screen featuring `src/assets/hero-hive.png` and `"Add Your First Server"` CTA
+- [x] `Modals.tsx`:
+  - [x] `EulaModal` (accept Minecraft EULA and immediately start)
+  - [x] `RemoveServerModal` (safe unlink by default + unchecked disk-delete checkbox requiring typing the server name)
+  - [x] `RestoreBackupModal` (confirms stop → safety copy → restore → restart flow)
 
 ### All 7 Stitch Views (`src/views/`)
 - [ ] `ConsoleView.tsx` (ports `server_console_live_status` & `creative_redstone_offline`):

@@ -118,14 +118,31 @@ pub async fn stop_server(
     manager.stop_server(&server_id).await
 }
 
+async fn kill_server_inner(
+    server_id: &str,
+    manager: &ProcessManager,
+    gate: &OperationGate,
+) -> Result<(), BeebError> {
+    // Force Kill may override a graceful stop that is still holding the per-server gate.
+    let _guard = match gate.try_acquire(server_id) {
+        Some(guard) => Some(guard),
+        None if manager.status(server_id).await == ServerStatus::Stopping => None,
+        None => {
+            return Err(BeebError::ServerBusy {
+                id: server_id.to_string(),
+            });
+        }
+    };
+    manager.kill_server(server_id).await
+}
+
 #[tauri::command]
 pub async fn kill_server(
     server_id: String,
     manager: State<'_, ProcessManager>,
     gate: State<'_, OperationGate>,
 ) -> Result<(), BeebError> {
-    let _guard = gate.try_acquire_or_busy(&server_id)?;
-    manager.kill_server(&server_id).await
+    kill_server_inner(&server_id, manager.inner(), gate.inner()).await
 }
 
 #[tauri::command]
@@ -341,4 +358,99 @@ pub fn update_backup_policy(
     let mut entry = registry.get_server(&server_id)?;
     entry.backup_policy = policy;
     registry.update_server(entry)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::{LaunchTarget, ServerLoader};
+    use crate::services::TempDir;
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::time::Duration;
+
+    fn write_ignoring_stop_script(root: &Path) -> PathBuf {
+        let (name, body) = if cfg!(windows) {
+            (
+                "run.bat",
+                "@echo off\r\n\
+                 echo [12:00:01] [Server thread/INFO]: Done (0.123s)! For help, type \"help\"\r\n\
+                 :loop\r\n\
+                 set \"line=\"\r\n\
+                 set /p \"line=\"\r\n\
+                 goto loop\r\n",
+            )
+        } else {
+            (
+                "run.sh",
+                "#!/bin/sh\n\
+                 echo '[12:00:01] [Server thread/INFO]: Done (0.123s)! For help, type \"help\"'\n\
+                 while IFS= read -r line; do :; done\n",
+            )
+        };
+        let path = root.join(name);
+        fs::write(&path, body).unwrap();
+        path
+    }
+
+    async fn wait_for_status(manager: &ProcessManager, id: &str, expected: ServerStatus) -> bool {
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+        loop {
+            if manager.status(id).await == expected {
+                return true;
+            }
+            if tokio::time::Instant::now() >= deadline {
+                return false;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn force_kill_overrides_the_gate_only_while_stopping() {
+        let temp = TempDir::new();
+        let registry = Registry::load(temp.path().join("config")).unwrap();
+        let manager = ProcessManager::with_stop_timeout(registry.clone(), Duration::from_secs(5));
+        let gate = OperationGate::default();
+        let root = temp.path().join("stuck server");
+        fs::create_dir_all(&root).unwrap();
+        fs::write(root.join("eula.txt"), "eula=true\n").unwrap();
+        let script_path = write_ignoring_stop_script(&root);
+        let entry = registry
+            .add_server(ServerEntry::new(
+                "Stuck Server",
+                &root,
+                LaunchTarget::CustomScript { script_path },
+                ServerLoader::Custom,
+                None,
+            ))
+            .unwrap();
+
+        manager.start_server(&entry.id).await.unwrap();
+        assert!(wait_for_status(&manager, &entry.id, ServerStatus::Online).await);
+
+        let busy_guard = gate.try_acquire(&entry.id).unwrap();
+        assert!(matches!(
+            kill_server_inner(&entry.id, &manager, &gate).await,
+            Err(BeebError::ServerBusy { .. })
+        ));
+        drop(busy_guard);
+
+        let stop_manager = manager.clone();
+        let stop_gate = gate.clone();
+        let stop_id = entry.id.clone();
+        let stop_task = tokio::spawn(async move {
+            let _guard = stop_gate.try_acquire_or_busy(&stop_id).unwrap();
+            stop_manager.stop_server(&stop_id).await
+        });
+        assert!(wait_for_status(&manager, &entry.id, ServerStatus::Stopping).await);
+
+        let kill_started = tokio::time::Instant::now();
+        kill_server_inner(&entry.id, &manager, &gate).await.unwrap();
+        assert!(kill_started.elapsed() < Duration::from_secs(5));
+        assert!(matches!(stop_task.await.unwrap(), Ok(())));
+        assert!(wait_for_status(&manager, &entry.id, ServerStatus::Stopped).await);
+        assert!(!manager.has_active_servers());
+        assert!(gate.try_acquire(&entry.id).is_some());
+    }
 }
